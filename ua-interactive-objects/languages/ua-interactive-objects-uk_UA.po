@@ -1,0 +1,135 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: UA Interactive Objects 1.1.0\n"
+"Language: uk_UA\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Interactive Objects"
+msgstr "Інтерактивні об’єкти"
+
+msgid "Object"
+msgstr "Об’єкт"
+
+msgid "Add object"
+msgstr "Додати об’єкт"
+
+msgid "Edit object"
+msgstr "Редагувати об’єкт"
+
+msgid "UA Interactive Objects"
+msgstr "UA Interactive Objects"
+
+msgid "Object settings"
+msgstr "Налаштування об’єкта"
+
+msgid "Interactive plan / image"
+msgstr "Інтерактивний план / зображення"
+
+msgid "Publish this object"
+msgstr "Публікація об’єкта"
+
+msgid "Object type"
+msgstr "Тип об’єкта"
+
+msgid "Availability"
+msgstr "Статус наявності"
+
+msgid "Number / code"
+msgstr "Номер / код"
+
+msgid "Price"
+msgstr "Ціна"
+
+msgid "Area (m²)"
+msgstr "Площа (м²)"
+
+msgid "Rooms"
+msgstr "Кімнати"
+
+msgid "Short tooltip text"
+msgstr "Короткий текст підказки"
+
+msgid "Project / Complex"
+msgstr "Проєкт / Комплекс"
+
+msgid "Building"
+msgstr "Будинок"
+
+msgid "Section"
+msgstr "Секція"
+
+msgid "Floor"
+msgstr "Поверх"
+
+msgid "Apartment / Unit"
+msgstr "Квартира / Приміщення"
+
+msgid "Other object"
+msgstr "Інший об’єкт"
+
+msgid "Available"
+msgstr "Вільно"
+
+msgid "Reserved"
+msgstr "Зарезервовано"
+
+msgid "Sold"
+msgstr "Продано"
+
+msgid "Unavailable"
+msgstr "Недоступно"
+
+msgid "Choose image / plan"
+msgstr "Вибрати зображення / план"
+
+msgid "Draw polygon"
+msgstr "Малювати полігон"
+
+msgid "Freehand"
+msgstr "Малювання від руки"
+
+msgid "Undo"
+msgstr "Скасувати"
+
+msgid "Clear zones"
+msgstr "Очистити зони"
+
+msgid "No areas drawn yet."
+msgstr "Зони ще не намальовані."
+
+msgid "Copy this shortcode into any page, post, Elementor HTML/shortcode widget or supported widget area:"
+msgstr "Скопіюйте цей шорткод на будь-яку сторінку, у запис або віджет Elementor:"
+
+msgid "View public page"
+msgstr "Переглянути публічну сторінку"
+
+msgid "available of"
+msgstr "вільно з"
+
+msgid "Interactive areas"
+msgstr "Інтерактивні зони"
+
+msgid "Explore objects"
+msgstr "Переглянути об’єкти"
+
+msgid "rooms"
+msgstr "кімн."
+
+msgid "Plugin settings"
+msgstr "Налаштування плагіна"
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Automatic updates"
+msgstr "Автоматичні оновлення"
+
+msgid "GitHub owner"
+msgstr "Власник GitHub"
+
+msgid "Repository"
+msgstr "Репозиторій"
+
+msgid "Free version allows up to 2 projects. Upgrade to PRO for unlimited projects. The new project was saved as a draft."
+msgstr "Безкоштовна версія дозволяє створити до 2 проєктів. Перейдіть на PRO для необмеженої кількості. Новий проєкт збережено як чернетку."
