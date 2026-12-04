@@ -4,7 +4,7 @@ Tags: interactive image, floor plan, real estate, hotspots, property map
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,8 @@ Features:
 * Available, reserved and sold statuses.
 * Child object cards and availability counts.
 * Shortcodes: [uaio_project id="123"] and [uaio_object id="123"].
-* Free edition supports up to 2 projects.
+* Free edition supports up to 2 top-level projects.
+* PRO is provided through UA Project Manager / UA Pay Box with Freemius Checkout and unlimited projects.
 
 == Installation ==
 
@@ -45,15 +46,21 @@ Features:
 == Frequently Asked Questions ==
 
 = Which image formats are supported? =
-JPG and PNG images are supported for interactive maps. Convert PDF plans to JPG or PNG before drawing areas.
+JPG and PNG images are used as interactive maps. PDF files can be attached for visitors to open; export a PDF page to JPG or PNG when you need to draw interactive areas on it.
 
 = How do I display a project? =
 Use [uaio_project id="123"] in a page, post, shortcode block or supported page-builder widget.
 
 = How many projects can I create? =
-The Free edition supports up to 2 top-level projects. PRO will provide unlimited projects.
+The Free edition supports up to 2 top-level projects. PRO access and Freemius checkout are managed centrally by UA Project Manager / UA Pay Box. Configure the product service with slug ua-interactive-objects in UA Pay Box.
 
 == Changelog ==
+
+= 1.2.0 =
+* Integrated PRO status and Freemius checkout with central UA Pay Box.
+* Removed Freemius SDK and Composer dependency.
+* Added two-project Free enforcement before publishing.
+* Added frontend hotspot tooltips and complete Ukrainian UI translations.
 
 = 1.1.0 =
 * Added hierarchical project and object management.
