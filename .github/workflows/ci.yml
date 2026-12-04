@@ -26,7 +26,7 @@ jobs:
       - name: Compile translations
         run: |
           sudo apt-get update && sudo apt-get install -y gettext
-          msgfmt -o /tmp/uaio-uk.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
+          msgfmt -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
       - name: Build installable ZIP
         run: |
           zip -r ua-interactive-objects.zip ua-interactive-objects -x '*/.DS_Store'
