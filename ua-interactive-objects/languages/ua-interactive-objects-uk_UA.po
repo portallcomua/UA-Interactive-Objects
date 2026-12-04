@@ -170,9 +170,6 @@ msgstr "Виберіть зображення, щоб почати малюва�
 msgid "— Select linked child object —"
 msgstr "— Виберіть пов’язаний дочірній об’єкт —"
 
-msgid "GitHub releases are used for plugin updates. Freemius licensing is integrated in the commercial build after the product-specific SDK snippet is supplied."
-msgstr "Для оновлення плагіна використовуються релізи GitHub. Інтеграція ліцензій Freemius додається до комерційної збірки після отримання індивідуального SDK-коду продукту."
-
 msgid "Choose PDF document"
 msgstr "Вибрати PDF-документ"
 
