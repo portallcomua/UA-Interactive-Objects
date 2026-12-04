@@ -23,6 +23,7 @@ final class UA_Interactive_Objects {
 
     public function __construct() {
         add_action('init', [$this, 'register_post_type']);
+        add_action('plugins_loaded', [$this, 'load_textdomain'], 1);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
         add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
         add_action('admin_notices', [$this, 'limit_notice']);
@@ -36,6 +37,10 @@ final class UA_Interactive_Objects {
         add_action('plugins_loaded', [$this, 'register_paybox_service'], 30);
         add_filter('pre_set_site_transient_update_plugins', [$this, 'github_update']);
         add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
+    }
+
+    public function load_textdomain() {
+        load_plugin_textdomain('ua-interactive-objects', false, dirname(plugin_basename(__FILE__)) . '/languages');
     }
 
     public function register_post_type() {
@@ -355,12 +360,12 @@ final class UA_Interactive_Objects {
                     if ($child_counts['total'] > 0) $tip .= ' — ' . sprintf(__('%1$d of %2$d apartments available','ua-interactive-objects'), $child_counts['available'], $child_counts['total']);
                 }
               ?>
-              <a class="uaio-hotspot uaio-status-<?php echo esc_attr($child_status); ?>" href="<?php echo esc_url(get_permalink($child_id)); ?>" aria-label="<?php echo esc_attr($tip); ?>">
+              <a class="uaio-hotspot uaio-status-<?php echo esc_attr($child_status); ?>" data-tooltip="<?php echo esc_attr($tip); ?>" href="<?php echo esc_url(get_permalink($child_id)); ?>" aria-label="<?php echo esc_attr($tip); ?>">
                 <polygon points="<?php echo esc_attr(implode(' ',$pts)); ?>"></polygon>
                 <title><?php echo esc_html($tip); ?></title>
               </a>
               <?php endforeach; ?>
-            </svg><?php endif; ?>
+            </svg><div class="uaio-tooltip" role="status" aria-hidden="true"></div><?php endif; ?>
           </div>
           <?php endif; ?>
           <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo wp_kses_post(wpautop(do_shortcode(get_post_field('post_content',$id)))); ?></div><?php endif; ?>
