@@ -238,13 +238,13 @@ final class UA_Interactive_Objects {
 
         if (class_exists('\\UAPM\\PayBox\\UPB_Freemius')) {
             foreach ($emails as $email) {
-                $license = \\UAPM\\PayBox\\UPB_Freemius::get_email_license($service_id, $email);
+                $license = \UAPM\PayBox\UPB_Freemius::get_email_license($service_id, $email);
                 if ($license && isset($license->status) && $license->status === 'active'
                     && (empty($license->expires) || (int)$license->expires > time())) return true;
             }
         }
         if (is_user_logged_in() && class_exists('\\UAPM\\PayBox\\UPB_Premium')) {
-            return (bool) \\UAPM\\PayBox\\UPB_Premium::is_active(get_current_user_id(), $service_id);
+            return (bool) \UAPM\PayBox\UPB_Premium::is_active(get_current_user_id(), $service_id);
         }
         return false;
     }
@@ -252,7 +252,7 @@ final class UA_Interactive_Objects {
     private function paybox_checkout_url($service) {
         if (!$service || empty($service['enabled']) || empty($service['freemius_product_id']) || empty($service['freemius_plan_id']) || empty($service['freemius_secret_key'])) return '';
         if (!class_exists('\\UAPM\\PayBox\\UPB_Freemius')) return '';
-        $url = \\UAPM\\PayBox\\UPB_Freemius::checkout_url($service);
+        $url = \UAPM\PayBox\UPB_Freemius::checkout_url($service);
         $email = sanitize_email(get_option('admin_email'));
         if ($url && is_email($email)) $url = add_query_arg(['user_email'=>$email,'readonly_user'=>'true'], $url);
         return $url;
