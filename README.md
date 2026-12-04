@@ -34,6 +34,10 @@ WordPress 6.2+, PHP 7.4+. UA Project Manager with UA Pay Box is required for PRO
 ## PRO / Freemius setup
 The plugin registers the service slug `ua-interactive-objects` in the central UA Pay Box. Configure Freemius Product ID, Plan ID, Product Secret Key and checkout details in UA Project Manager → UA Pay Box → Services. Freemius webhooks and license records remain centralized in UA Pay Box; this plugin does not bundle the Freemius SDK or store secret keys.
 
+## Security and compatibility
+- Public shortcodes do not expose draft, private or pending objects to visitors without the corresponding WordPress read permission.
+- Saved image, PDF and hotspot data is validated and bounded before it is stored.
+
 ## Notes
 - Interactive plans use JPG/PNG. PDF files can be attached for visitors to open; export a PDF page to an image when you need interactive zones on it.
 - Child objects must exist and have the correct Parent before linking areas.
