@@ -271,7 +271,7 @@ final class UA_Interactive_Objects {
         if (!$service && $create && current_user_can('manage_options')) {
             $id = $class::register('ua-interactive-objects', 'UA Interactive Objects', [
                 'service_type' => 'license',
-                'description' => 'UA Interactive Objects PRO — unlimited projects and advanced interactive object features.',
+                'description' => 'UA Interactive Objects PRO — unlimited projects.',
                 'enabled' => 1,
             ]);
             if ($id) $service = $class::get($id);
@@ -385,16 +385,20 @@ final class UA_Interactive_Objects {
         return $content . $this->render_object(get_the_ID());
     }
 
-    private function count_units($parent_id) {
+    private function count_units($parent_id, $visited = []) {
         $counts = ['total'=>0,'available'=>0];
+        $parent_id = absint($parent_id);
+        if (!$parent_id || isset($visited[$parent_id])) return $counts;
+        $visited[$parent_id] = true;
         $children = get_posts(['post_type'=>self::CPT,'post_status'=>'publish','post_parent'=>$parent_id,'numberposts'=>-1]);
         foreach ($children as $child) {
+            if (isset($visited[$child->ID])) continue;
             $child_type = $this->meta($child->ID,'type','custom');
             if ($child_type === 'unit') {
                 $counts['total']++;
                 if ($this->meta($child->ID,'status','available') === 'available') $counts['available']++;
             } else {
-                $nested = $this->count_units($child->ID);
+                $nested = $this->count_units($child->ID, $visited);
                 $counts['total'] += $nested['total'];
                 $counts['available'] += $nested['available'];
             }
@@ -422,8 +426,15 @@ final class UA_Interactive_Objects {
             <img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title($id)); ?>" loading="lazy">
             <?php if (is_array($zones)): ?><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="group" aria-label="<?php esc_attr_e('Interactive areas','ua-interactive-objects'); ?>">
               <?php foreach ($zones as $zone):
+                if (!is_array($zone) || empty($zone['points']) || !is_array($zone['points'])) continue;
                 $child_id = absint($zone['child'] ?? 0); if (!$child_id || get_post_status($child_id) !== 'publish' || (int)get_post_field('post_parent',$child_id) !== (int)$id) continue;
-                $pts = array_map(function($p){ return ((float)$p['x']).','.((float)$p['y']); }, $zone['points'] ?? []);
+                $pts = [];
+                foreach (array_slice($zone['points'], 0, 1000) as $point) {
+                    if (!is_array($point) || !isset($point['x'], $point['y'])) continue;
+                    $x = (float)$point['x']; $y = (float)$point['y'];
+                    if (!is_finite($x) || !is_finite($y)) continue;
+                    $pts[] = max(0,min(1000,$x)) . ',' . max(0,min(1000,$y));
+                }
                 if (count($pts)<3) continue;
                 $child_status = $this->meta($child_id,'status','available');
                 $tip = $this->meta($child_id,'note');
@@ -479,7 +490,7 @@ final class UA_Interactive_Objects {
         <?php elseif (!$service): ?>
           <p><?php esc_html_e('UA Project Manager with UA Pay Box is required for PRO activation. The Free edition remains available.','ua-interactive-objects'); ?></p>
         <?php else: ?>
-          <p><?php esc_html_e('Free edition: up to 2 projects. PRO: unlimited projects and all premium features.','ua-interactive-objects'); ?></p>
+          <p><?php esc_html_e('Free edition: up to 2 projects. PRO: unlimited projects.','ua-interactive-objects'); ?></p>
           <?php $checkout = $this->paybox_checkout_url($service); $price_display = $this->paybox_price_display($service); ?>
           <?php if ($price_display): ?><p><strong><?php echo esc_html($price_display); ?></strong></p><?php endif; ?>
           <?php if ($checkout): ?><p><a class="button button-primary" href="<?php echo esc_url($checkout); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Upgrade to PRO','ua-interactive-objects'); ?></a></p><?php else: ?><p><?php esc_html_e('The product is registered in UA Pay Box. Configure its Freemius Product ID, Plan ID and Product Secret Key in UA Project Manager → UA Pay Box → Services.','ua-interactive-objects'); ?></p><?php endif; ?>
