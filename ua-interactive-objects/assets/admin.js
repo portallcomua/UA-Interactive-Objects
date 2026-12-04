@@ -75,14 +75,14 @@
     const frame=wp.media({title:(UAIOAdmin.strings.imageTitle||'Choose plan or image'),button:{text:(UAIOAdmin.strings.imageButton||'Use this image')},multiple:false,library:{type:'image'}});
     frame.on('select',()=>{
       const a=frame.state().get('selection').first().toJSON();
-      if (zones.length && !window.confirm('Changing the plan will remove all drawn areas. Continue?')) return;
+      if (zones.length && !window.confirm(UAIOAdmin.strings.changeImageConfirm||'Changing the plan will remove all drawn areas. Continue?')) return;
       zones=[]; current=[]; selected=-1; drawing=false; renderList();
       imageId.value=a.id;
       let src=(a.sizes&&a.sizes.large?a.sizes.large.url:a.url);
       stage.innerHTML='';
       const img=document.createElement('img');img.src=src;img.alt='';stage.appendChild(img);stage.appendChild(overlay);
       img.addEventListener('load',()=>{root.dataset.image=src;draw();});
-      img.addEventListener('error',()=>{stage.innerHTML='<p class="uaio-empty">The selected image could not be loaded. Please choose another image.</p>';});
+      img.addEventListener('error',()=>{stage.innerHTML=''; const error=document.createElement('p'); error.className='uaio-empty'; error.textContent=UAIOAdmin.strings.imageLoadError||'The selected image could not be loaded. Please choose another image.'; stage.appendChild(error); stage.appendChild(overlay);});
     }); frame.open();
   });
   stage.addEventListener('click',e=>{
