@@ -249,7 +249,7 @@ final class UA_Interactive_Objects {
         if (!class_exists('\\UAPM\\PayBox\\UPB_Services')) return null;
         $class = '\\UAPM\\PayBox\\UPB_Services';
         $service = $class::by_slug('ua-interactive-objects');
-        if (!$service && method_exists($class, 'by_name')) $service = $class::by_name('UA Interactive Objects');
+        if (!$service && function_exists('mb_strtolower') && method_exists($class, 'by_name')) $service = $class::by_name('UA Interactive Objects');
         if (!$service && $create && current_user_can('manage_options')) {
             $id = $class::register('ua-interactive-objects', 'UA Interactive Objects', [
                 'service_type' => 'license',
