@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+- Prevented public shortcode access to unpublished objects without WordPress read permission.
+- Hardened validation and size limits for saved image, PDF and hotspot data.
+- Improved plan replacement and pointer-cancel behavior in the drawing editor.
+
 ## 1.2.0 — Integration and quality pass
 - Replaced the incorrect standalone Freemius SDK/Composer approach with the existing UA Project Manager / UA Pay Box integration.
 - Automatically registers the `ua-interactive-objects` license service.
