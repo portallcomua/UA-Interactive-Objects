@@ -214,7 +214,11 @@ final class UA_Interactive_Objects {
                         $points[] = ['x'=>max(0,min(1000,(float)$point['x'])), 'y'=>max(0,min(1000,(float)$point['y']))];
                     }
                     if (count($points) < 3) continue;
-                    $clean[] = ['id'=>sanitize_text_field($zone['id'] ?? wp_generate_uuid4()), 'child'=>absint($zone['child'] ?? 0), 'points'=>$points];
+                    $child_id = absint($zone['child'] ?? 0);
+                    if ($child_id && (get_post_type($child_id) !== self::CPT || (int)get_post_field('post_parent', $child_id) !== (int)$post_id)) {
+                        $child_id = 0;
+                    }
+                    $clean[] = ['id'=>sanitize_text_field($zone['id'] ?? wp_generate_uuid4()), 'child'=>$child_id, 'points'=>array_slice($points, 0, 1000)];
                 }
                 update_post_meta($post_id, '_uaio_zones', wp_json_encode($clean));
             }
