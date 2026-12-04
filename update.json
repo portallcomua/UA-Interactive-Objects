@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0",
+  "package_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest/download/ua-interactive-objects.zip",
+  "details_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest",
+  "description": "Interactive real-estate projects, buildings, floors and apartment plans for WordPress.",
+  "changelog": "<h4>1.1.0</h4><ul><li>Hierarchical property objects</li><li>Interactive polygon and freehand maps</li><li>Responsive frontend and shortcode</li><li>Free edition: up to 2 projects</li></ul>"
+}
