@@ -194,8 +194,8 @@ msgstr "На цьому сайті активовано PRO. Кількість 
 msgid "UA Project Manager with UA Pay Box is required for PRO activation. The Free edition remains available."
 msgstr "Для активації PRO потрібен UA Project Manager з UA Pay Box. Безкоштовна версія продовжить працювати."
 
-msgid "Free edition: up to 2 projects. PRO: unlimited projects and all premium features."
-msgstr "Безкоштовна версія: до 2 проєктів. PRO: необмежена кількість проєктів і всі професійні можливості."
+msgid "Free edition: up to 2 projects. PRO: unlimited projects."
+msgstr "Безкоштовна версія: до 2 проєктів. PRO: необмежена кількість проєктів."
 
 msgid "Upgrade to PRO"
 msgstr "Перейти на PRO"
