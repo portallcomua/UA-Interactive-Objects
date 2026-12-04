@@ -410,7 +410,16 @@ final class UA_Interactive_Objects {
             </svg><div class="uaio-tooltip" role="status" aria-hidden="true"></div><?php endif; ?>
           </div>
           <?php endif; ?>
-          <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo wp_kses_post(wpautop(do_shortcode(get_post_field('post_content',$id)))); ?></div><?php endif; ?>
+          <?php
+            $description = (string)get_post_field('post_content', $id);
+            $description = preg_replace('/\\[(?:uaio_project|uaio_object)\\b[^\\]]*\\]/i', '', $description);
+            if (trim($description) !== '') {
+                remove_filter('the_content', [$this, 'append_single_object']);
+                $description = apply_filters('the_content', $description);
+                add_filter('the_content', [$this, 'append_single_object']);
+                echo '<div class="uaio-description">' . wp_kses_post($description) . '</div>';
+            }
+          ?>
           <?php $pdf_id = absint($this->meta($id,'pdf_id',0)); if ($pdf_id && wp_get_attachment_url($pdf_id)): ?><p class="uaio-pdf-link"><a href="<?php echo esc_url(wp_get_attachment_url($pdf_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Open attached PDF plan','ua-interactive-objects'); ?></a></p><?php endif; ?>
           <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
           <footer class="uaio-credit"><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Interactive Objects</a> · <a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Server</a></footer>
