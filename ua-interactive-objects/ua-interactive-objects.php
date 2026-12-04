@@ -35,7 +35,7 @@ final class UA_Interactive_Objects {
         add_filter('the_content', [$this, 'append_single_object']);
         add_action('admin_menu', [$this, 'settings_menu']);
         add_action('admin_init', [$this, 'register_settings']);
-        add_action('plugins_loaded', [$this, 'register_paybox_service'], 30);
+        add_action('admin_init', [$this, 'register_paybox_service'], 30);
         add_filter('pre_set_site_transient_update_plugins', [$this, 'github_update']);
         add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
     }
@@ -243,11 +243,11 @@ final class UA_Interactive_Objects {
      * UA Pay Box is the single source of truth for payments and PRO access.
      * Freemius credentials stay in UA Project Manager; this plugin stores no secrets.
      */
-    private function paybox_service() {
+    private function paybox_service($create = false) {
         if (!class_exists('\\UAPM\\PayBox\\UPB_Services')) return null;
         $class = '\\UAPM\\PayBox\\UPB_Services';
         $service = $class::by_slug('ua-interactive-objects');
-        if (!$service) {
+        if (!$service && $create && current_user_can('manage_options')) {
             $id = $class::register('ua-interactive-objects', 'UA Interactive Objects', [
                 'service_type' => 'license',
                 'description' => 'UA Interactive Objects PRO — unlimited projects and advanced interactive object features.',
@@ -259,7 +259,8 @@ final class UA_Interactive_Objects {
     }
 
     public function register_paybox_service() {
-        $this->paybox_service();
+        if (!is_admin() || !current_user_can('manage_options')) return;
+        $this->paybox_service(true);
     }
 
     private function is_pro() {
