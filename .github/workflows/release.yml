@@ -14,7 +14,7 @@ jobs:
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext zip librsvg2-bin php-cli
       - name: Check PHP syntax
-        run: php -l ua-interactive-objects/ua-interactive-objects.php
+        run: find ua-interactive-objects -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Render WordPress screenshots
         run: |
           rsvg-convert -o ua-interactive-objects/assets/screenshot-1.png ua-interactive-objects/assets/screenshot-1.svg
@@ -27,7 +27,7 @@ jobs:
       - name: Compile Ukrainian translation
         run: |
           if [ -f ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po ]; then
-            msgfmt -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
+            msgfmt --check -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
           fi
       - name: Set release version
         run: |
