@@ -247,14 +247,30 @@ final class UA_Interactive_Objects {
         return $content . $this->render_object(get_the_ID());
     }
 
+    private function count_units($parent_id) {
+        $counts = ['total'=>0,'available'=>0];
+        $children = get_posts(['post_type'=>self::CPT,'post_status'=>'publish','post_parent'=>$parent_id,'numberposts'=>-1]);
+        foreach ($children as $child) {
+            $child_type = $this->meta($child->ID,'type','custom');
+            if ($child_type === 'unit') {
+                $counts['total']++;
+                if ($this->meta($child->ID,'status','available') === 'available') $counts['available']++;
+            } else {
+                $nested = $this->count_units($child->ID);
+                $counts['total'] += $nested['total'];
+                $counts['available'] += $nested['available'];
+            }
+        }
+        return $counts;
+    }
+
     private function render_object($id) {
         $image_id = absint($this->meta($id, 'image_id', 0));
         $image = $image_id ? wp_get_attachment_image_url($image_id, 'full') : get_the_post_thumbnail_url($id, 'full');
         $zones = json_decode($this->meta($id, 'zones', '[]'), true);
         $children = get_posts(['post_type'=>self::CPT,'post_status'=>'publish','post_parent'=>$id,'numberposts'=>-1,'orderby'=>'menu_order title','order'=>'ASC']);
         $type = $this->meta($id, 'type', 'project');
-        $available = 0; $total = count($children);
-        foreach ($children as $child) if ($this->meta($child->ID,'status','available') === 'available') $available++;
+        $unit_counts = $this->count_units($id);\n        $available = $unit_counts['available']; $total = $unit_counts['total'];
         ob_start(); ?>
         <section class="uaio-object" data-uaio-object="<?php echo esc_attr($id); ?>">
           <header class="uaio-heading"><div><span class="uaio-eyebrow"><?php echo esc_html(ucfirst($type)); ?></span><h2><?php echo esc_html(get_the_title($id)); ?></h2></div>
