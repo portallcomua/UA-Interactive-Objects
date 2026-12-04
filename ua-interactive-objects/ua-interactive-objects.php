@@ -422,7 +422,7 @@ final class UA_Interactive_Objects {
                 remove_filter('the_content', [$this, 'append_single_object']);
                 $description = apply_filters('the_content', $description);
                 add_filter('the_content', [$this, 'append_single_object']);
-                echo '<div class="uaio-description">' . wp_kses_post($description) . '</div>';
+                echo '<div class="uaio-description">' . $description . '</div>';
             }
           ?>
           <?php $pdf_id = absint($this->meta($id,'pdf_id',0)); if ($pdf_id && wp_get_attachment_url($pdf_id)): ?><p class="uaio-pdf-link"><a href="<?php echo esc_url(wp_get_attachment_url($pdf_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Open attached PDF plan','ua-interactive-objects'); ?></a></p><?php endif; ?>
