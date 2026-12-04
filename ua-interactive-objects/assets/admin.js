@@ -7,6 +7,7 @@
   const hidden = document.getElementById('uaio-zones');
   const imageId = document.getElementById('uaio-image-id');
   const list = document.getElementById('uaio-zone-list');
+  const finishButton = document.getElementById('uaio-finish');
   const options = document.getElementById('uaio-child-options');
   let zones = [];
   let tool = 'polygon';
@@ -26,6 +27,7 @@
   function el(name,attrs) { const n=document.createElementNS(NS,name); Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k])); return n; }
   function draw() {
     overlay.innerHTML = '';
+    if (finishButton) finishButton.disabled = tool !== 'polygon' || current.length < 3;
     zones.forEach((z,i)=>{
       if (!z.points || z.points.length<3) return;
       const poly=el('polygon',{points:z.points.map(p=>p.x+','+p.y).join(' '),'class':i===selected?'uaio-zone selected':'uaio-zone','data-index':i});
@@ -94,6 +96,7 @@
   function finishFreehand(){if(drawing&&tool==='freehand')finish();lastFreehandPoint=null;}
   stage.addEventListener('pointerup',finishFreehand);
   stage.addEventListener('pointercancel',finishFreehand);
+  if (finishButton) finishButton.addEventListener('click',finish);
   document.getElementById('uaio-undo').addEventListener('click',()=>{if(current.length){current.pop();draw();}else if(zones.length){zones.pop();selected=-1;renderList();draw();}});
   document.getElementById('uaio-clear').addEventListener('click',()=>{if(window.confirm((window.UAIOAdmin&&UAIOAdmin.strings.confirmClear)||'Clear all areas?')){zones=[];current=[];selected=-1;renderList();draw();}});
   const pdfButton=document.getElementById('uaio-select-pdf');
