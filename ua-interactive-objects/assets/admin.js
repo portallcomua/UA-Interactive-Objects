@@ -65,7 +65,7 @@
   }));
   document.getElementById('uaio-select-image').addEventListener('click',e=>{
     e.preventDefault();
-    const frame=wp.media({title:'Choose plan or image',button:{text:'Use this image'},multiple:false,library:{type:'image'}});
+    const frame=wp.media({title:(UAIOAdmin.strings.imageTitle||'Choose plan or image'),button:{text:(UAIOAdmin.strings.imageButton||'Use this image')},multiple:false,library:{type:'image'}});
     frame.on('select',()=>{
       const a=frame.state().get('selection').first().toJSON();
       imageId.value=a.id;
