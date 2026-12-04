@@ -133,3 +133,30 @@ msgstr "Репозиторій"
 
 msgid "Free version allows up to 2 projects. Upgrade to PRO for unlimited projects. The new project was saved as a draft."
 msgstr "Безкоштовна версія дозволяє створити до 2 проєктів. Перейдіть на PRO для необмеженої кількості. Новий проєкт збережено як чернетку."
+
+msgid "Attach PDF document"
+msgstr "Додати PDF-документ"
+
+msgid "No PDF attached"
+msgstr "PDF не прикріплено"
+
+msgid "Open attached PDF plan"
+msgstr "Відкрити прикріплений PDF-план"
+
+msgid "Area"
+msgstr "Зона"
+
+msgid "Delete"
+msgstr "Видалити"
+
+msgid "No areas drawn yet."
+msgstr "Зони ще не намальовані."
+
+msgid "Delete all drawn areas?"
+msgstr "Видалити всі намальовані зони?"
+
+msgid "Unnamed area"
+msgstr "Зона без назви"
+
+msgid "Shown when a visitor points to this area"
+msgstr "Показується, коли відвідувач наводить курсор на зону"
