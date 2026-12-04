@@ -163,6 +163,7 @@ final class UA_Interactive_Objects {
 
     public function enforce_project_limit_before_save($data, $postarr, $unsanitized_postarr, $update) {
         if (($data['post_type'] ?? '') !== self::CPT || $this->is_pro()) return $data;
+        if (($data['post_status'] ?? '') === 'auto-draft') return $data;
         $parent_id = absint($data['post_parent'] ?? 0);
         if ($parent_id !== 0) return $data;
 
