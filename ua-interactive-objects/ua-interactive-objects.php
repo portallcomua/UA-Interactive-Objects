@@ -1,0 +1,303 @@
+<?php
+/**
+ * Plugin Name: UA Interactive Objects
+ * Plugin URI: https://uaserver.pp.ua/
+ * Description: Create interactive property projects, buildings, floors and apartments on image plans, then publish them with a shortcode.
+ * Version: 1.1.0
+ * Author: UA Server
+ * Text Domain: ua-interactive-objects
+ * Domain Path: /languages
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ */
+if (!defined('ABSPATH')) exit;
+
+define('UAIO_VERSION', '1.1.0');
+define('UAIO_FILE', __FILE__);
+define('UAIO_DIR', plugin_dir_path(__FILE__));
+define('UAIO_URL', plugin_dir_url(__FILE__));
+
+final class UA_Interactive_Objects {
+    const CPT = 'uaio_object';
+    const NONCE = 'uaio_save_object';
+
+    public function __construct() {
+        add_action('init', [$this, 'register_post_type']);
+        add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
+        add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
+        add_action('admin_enqueue_scripts', [$this, 'admin_assets']);
+        add_action('wp_enqueue_scripts', [$this, 'front_assets']);
+        add_shortcode('uaio_project', [$this, 'shortcode']);
+        add_shortcode('uaio_object', [$this, 'shortcode']);
+        add_filter('the_content', [$this, 'append_single_object']);
+        add_action('admin_menu', [$this, 'settings_menu']);
+        add_action('admin_init', [$this, 'register_settings']);
+        add_filter('pre_set_site_transient_update_plugins', [$this, 'github_update']);
+        add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
+    }
+
+    public function register_post_type() {
+        $labels = [
+            'name' => __('Interactive Objects', 'ua-interactive-objects'),
+            'singular_name' => __('Object', 'ua-interactive-objects'),
+            'add_new_item' => __('Add object', 'ua-interactive-objects'),
+            'edit_item' => __('Edit object', 'ua-interactive-objects'),
+            'menu_name' => __('UA Interactive Objects', 'ua-interactive-objects'),
+        ];
+        register_post_type(self::CPT, [
+            'labels' => $labels, 'public' => true, 'show_in_rest' => true,
+            'has_archive' => false, 'hierarchical' => true,
+            'menu_icon' => 'dashicons-admin-multisite',
+            'supports' => ['title', 'editor', 'thumbnail', 'page-attributes', 'excerpt', 'revisions'],
+            'rewrite' => ['slug' => 'interactive-object'],
+        ]);
+    }
+
+    public function add_meta_boxes() {
+        add_meta_box('uaio_details', __('Object settings', 'ua-interactive-objects'), [$this, 'details_box'], self::CPT, 'normal', 'high');
+        add_meta_box('uaio_map', __('Interactive plan / image', 'ua-interactive-objects'), [$this, 'map_box'], self::CPT, 'normal', 'high');
+        add_meta_box('uaio_embed', __('Publish this object', 'ua-interactive-objects'), [$this, 'embed_box'], self::CPT, 'side', 'default');
+    }
+
+    private function meta($post_id, $key, $default = '') {
+        $v = get_post_meta($post_id, '_uaio_' . $key, true);
+        return $v === '' ? $default : $v;
+    }
+
+    public function details_box($post) {
+        wp_nonce_field(self::NONCE, self::NONCE);
+        $type = $this->meta($post->ID, 'type', 'project');
+        $status = $this->meta($post->ID, 'status', 'available');
+        $price = $this->meta($post->ID, 'price');
+        $area = $this->meta($post->ID, 'area');
+        $rooms = $this->meta($post->ID, 'rooms');
+        $number = $this->meta($post->ID, 'number');
+        $note = $this->meta($post->ID, 'note');
+        ?>
+        <div class="uaio-fields">
+          <label><strong><?php esc_html_e('Object type', 'ua-interactive-objects'); ?></strong>
+            <select name="uaio[type]">
+              <?php foreach (['project'=>'Project / Complex','building'=>'Building','section'=>'Section','floor'=>'Floor','unit'=>'Apartment / Unit','custom'=>'Other object'] as $k=>$v): ?>
+                <option value="<?php echo esc_attr($k); ?>" <?php selected($type,$k); ?>><?php echo esc_html(__($v,'ua-interactive-objects')); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label><strong><?php esc_html_e('Availability', 'ua-interactive-objects'); ?></strong>
+            <select name="uaio[status]">
+              <?php foreach (['available'=>'Available','reserved'=>'Reserved','sold'=>'Sold','unavailable'=>'Unavailable'] as $k=>$v): ?>
+                <option value="<?php echo esc_attr($k); ?>" <?php selected($status,$k); ?>><?php echo esc_html(__($v,'ua-interactive-objects')); ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label><strong><?php esc_html_e('Number / code', 'ua-interactive-objects'); ?></strong><input name="uaio[number]" value="<?php echo esc_attr($number); ?>" placeholder="e.g. A-24"></label>
+          <label><strong><?php esc_html_e('Price', 'ua-interactive-objects'); ?></strong><input name="uaio[price]" value="<?php echo esc_attr($price); ?>" placeholder="e.g. 85000 USD"></label>
+          <label><strong><?php esc_html_e('Area (m²)', 'ua-interactive-objects'); ?></strong><input type="number" min="0" step="0.01" name="uaio[area]" value="<?php echo esc_attr($area); ?>"></label>
+          <label><strong><?php esc_html_e('Rooms', 'ua-interactive-objects'); ?></strong><input type="number" min="0" step="1" name="uaio[rooms]" value="<?php echo esc_attr($rooms); ?>"></label>
+          <label class="uaio-wide"><strong><?php esc_html_e('Short tooltip text', 'ua-interactive-objects'); ?></strong><input name="uaio[note]" value="<?php echo esc_attr($note); ?>" placeholder="<?php esc_attr_e('Shown when a visitor points to this area', 'ua-interactive-objects'); ?>"></label>
+        </div>
+        <p class="description"><?php esc_html_e('Use the Parent field in the WordPress editor to build the hierarchy: Project → Building → Section → Floor → Apartment. You can also use only the levels you need.', 'ua-interactive-objects'); ?></p>
+        <?php
+    }
+
+    public function map_box($post) {
+        $image_id = absint($this->meta($post->ID, 'image_id', 0));
+        $image = $image_id ? wp_get_attachment_image_url($image_id, 'large') : '';
+        $zones = $this->meta($post->ID, 'zones', '[]');
+        $children = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private'],'numberposts'=>-1,'post__not_in'=>[$post->ID],'orderby'=>'title','order'=>'ASC']);
+        ?>
+        <div class="uaio-map-editor" data-image="<?php echo esc_url($image); ?>">
+          <input type="hidden" name="uaio[image_id]" id="uaio-image-id" value="<?php echo esc_attr($image_id); ?>">
+          <input type="hidden" name="uaio[zones]" id="uaio-zones" value="<?php echo esc_attr($zones); ?>">
+          <div class="uaio-toolbar">
+            <button type="button" class="button button-primary" id="uaio-select-image"><?php esc_html_e('Choose image / plan', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button" data-tool="polygon"><?php esc_html_e('Draw polygon', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button" data-tool="freehand"><?php esc_html_e('Freehand', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button" id="uaio-undo"><?php esc_html_e('Undo', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button" id="uaio-clear"><?php esc_html_e('Clear zones', 'ua-interactive-objects'); ?></button>
+          </div>
+          <p class="description"><?php esc_html_e('Select an image, choose a drawing tool and mark an area. Double-click to finish a polygon or release the mouse to finish freehand. Then select the child object for this area.', 'ua-interactive-objects'); ?></p>
+          <div class="uaio-stage" id="uaio-stage">
+            <?php if ($image): ?><img src="<?php echo esc_url($image); ?>" alt=""><?php else: ?><div class="uaio-empty"><?php esc_html_e('Choose an image to start drawing interactive areas.', 'ua-interactive-objects'); ?></div><?php endif; ?>
+            <svg id="uaio-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="<?php esc_attr_e('Interactive areas editor','ua-interactive-objects'); ?>"></svg>
+          </div>
+          <div id="uaio-zone-list" class="uaio-zone-list"></div>
+          <template id="uaio-child-options">
+            <option value=""><?php esc_html_e('— Select linked child object —','ua-interactive-objects'); ?></option>
+            <?php foreach ($children as $child): ?>
+              <option value="<?php echo esc_attr($child->ID); ?>"><?php echo esc_html($child->post_title . ' (#' . $child->ID . ')'); ?></option>
+            <?php endforeach; ?>
+          </template>
+        </div>
+        <?php
+    }
+
+    public function embed_box($post) {
+        echo '<p>' . esc_html__('Copy this shortcode into any page, post, Elementor HTML/shortcode widget or supported widget area:', 'ua-interactive-objects') . '</p>';
+        echo '<input class="widefat" readonly onclick="this.select()" value="[uaio_project id=&quot;' . esc_attr($post->ID) . '&quot;]">';
+        if ($post->ID && get_post_status($post->ID) === 'publish') {
+            echo '<p><a class="button" target="_blank" href="' . esc_url(get_permalink($post->ID)) . '">' . esc_html__('View public page', 'ua-interactive-objects') . '</a></p>';
+        }
+    }
+
+    public function save_object($post_id, $post) {
+        if (!isset($_POST[self::NONCE]) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[self::NONCE])), self::NONCE)) return;
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+        if (!current_user_can('edit_post', $post_id)) return;
+        $data = isset($_POST['uaio']) ? wp_unslash($_POST['uaio']) : [];
+        $allowed = ['type'=>['project','building','section','floor','unit','custom'], 'status'=>['available','reserved','sold','unavailable']];
+        foreach (['type','status'] as $key) {
+            $value = isset($data[$key]) ? sanitize_key($data[$key]) : ($key === 'type' ? 'project' : 'available');
+            if (!in_array($value, $allowed[$key], true)) continue;
+            update_post_meta($post_id, '_uaio_' . $key, $value);
+        }
+        foreach (['price','number','note'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field($data[$key]));
+        foreach (['area','rooms'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, max(0, (float)$data[$key]));
+        if (isset($data['image_id'])) update_post_meta($post_id, '_uaio_image_id', absint($data['image_id']));
+        if (isset($data['zones'])) {
+            $decoded = json_decode($data['zones'], true);
+            if (is_array($decoded)) {
+                $clean = [];
+                foreach ($decoded as $zone) {
+                    if (empty($zone['points']) || !is_array($zone['points'])) continue;
+                    $points = [];
+                    foreach ($zone['points'] as $point) {
+                        if (!isset($point['x'],$point['y'])) continue;
+                        $points[] = ['x'=>max(0,min(1000,(float)$point['x'])), 'y'=>max(0,min(1000,(float)$point['y']))];
+                    }
+                    if (count($points) < 3) continue;
+                    $clean[] = ['id'=>sanitize_text_field($zone['id'] ?? wp_generate_uuid4()), 'child'=>absint($zone['child'] ?? 0), 'points'=>$points];
+                }
+                update_post_meta($post_id, '_uaio_zones', wp_json_encode($clean));
+            }
+        }
+    }
+
+    public function admin_assets($hook) {
+        $screen = get_current_screen();
+        if (!$screen || $screen->post_type !== self::CPT) return;
+        wp_enqueue_media();
+        wp_enqueue_style('uaio-admin', UAIO_URL . 'assets/admin.css', [], UAIO_VERSION);
+        wp_enqueue_script('uaio-admin', UAIO_URL . 'assets/admin.js', ['jquery'], UAIO_VERSION, true);
+        wp_localize_script('uaio-admin', 'UAIOAdmin', ['strings'=>['confirmClear'=>__('Delete all drawn areas?','ua-interactive-objects'),'untitled'=>__('Unnamed area','ua-interactive-objects')]]);
+    }
+
+    public function front_assets() {
+        wp_enqueue_style('uaio-front', UAIO_URL . 'assets/front.css', [], UAIO_VERSION);
+        wp_enqueue_script('uaio-front', UAIO_URL . 'assets/front.js', [], UAIO_VERSION, true);
+    }
+
+    private function object_card($id) {
+        $p = get_post($id);
+        if (!$p) return '';
+        $type = $this->meta($id, 'type', 'custom');
+        $status = $this->meta($id, 'status', 'available');
+        $image_id = absint($this->meta($id, 'image_id', 0));
+        $image = $image_id ? wp_get_attachment_image($image_id, 'medium', false, ['class'=>'uaio-card-image']) : get_the_post_thumbnail($id, 'medium', ['class'=>'uaio-card-image']);
+        $price = $this->meta($id, 'price');
+        $area = $this->meta($id, 'area');
+        $rooms = $this->meta($id, 'rooms');
+        ob_start(); ?>
+        <a class="uaio-card uaio-status-<?php echo esc_attr($status); ?>" href="<?php echo esc_url(get_permalink($id)); ?>">
+          <?php echo $image; ?>
+          <span class="uaio-card-body"><strong><?php echo esc_html(get_the_title($id)); ?></strong>
+          <small><?php echo esc_html(ucfirst($type)); ?> · <?php echo esc_html(ucfirst($status)); ?></small>
+          <?php if ($area) : ?><small><?php echo esc_html($area); ?> m²</small><?php endif; ?>
+          <?php if ($rooms) : ?><small><?php echo esc_html($rooms); ?> <?php esc_html_e('rooms','ua-interactive-objects'); ?></small><?php endif; ?>
+          <?php if ($price) : ?><b><?php echo esc_html($price); ?></b><?php endif; ?></span>
+        </a>
+        <?php return ob_get_clean();
+    }
+
+    public function shortcode($atts) {
+        $atts = shortcode_atts(['id'=>0], $atts, 'uaio_project');
+        $id = absint($atts['id']);
+        if (!$id || get_post_type($id) !== self::CPT) return '';
+        return $this->render_object($id);
+    }
+
+    public function append_single_object($content) {
+        if (!is_singular(self::CPT) || !in_the_loop() || !is_main_query()) return $content;
+        return $content . $this->render_object(get_the_ID());
+    }
+
+    private function render_object($id) {
+        $image_id = absint($this->meta($id, 'image_id', 0));
+        $image = $image_id ? wp_get_attachment_image_url($image_id, 'full') : get_the_post_thumbnail_url($id, 'full');
+        $zones = json_decode($this->meta($id, 'zones', '[]'), true);
+        $children = get_posts(['post_type'=>self::CPT,'post_status'=>'publish','post_parent'=>$id,'numberposts'=>-1,'orderby'=>'menu_order title','order'=>'ASC']);
+        $type = $this->meta($id, 'type', 'project');
+        $available = 0; $total = count($children);
+        foreach ($children as $child) if ($this->meta($child->ID,'status','available') === 'available') $available++;
+        ob_start(); ?>
+        <section class="uaio-object" data-uaio-object="<?php echo esc_attr($id); ?>">
+          <header class="uaio-heading"><div><span class="uaio-eyebrow"><?php echo esc_html(ucfirst($type)); ?></span><h2><?php echo esc_html(get_the_title($id)); ?></h2></div>
+          <?php if ($total): ?><div class="uaio-count"><strong><?php echo esc_html($available); ?></strong><span><?php esc_html_e('available of','ua-interactive-objects'); ?> <?php echo esc_html($total); ?></span></div><?php endif; ?></header>
+          <?php if ($image): ?>
+          <div class="uaio-map" data-uaio-map>
+            <img src="<?php echo esc_url($image); ?>" alt="<?php echo esc_attr(get_the_title($id)); ?>" loading="lazy">
+            <?php if (is_array($zones)): ?><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="group" aria-label="<?php esc_attr_e('Interactive areas','ua-interactive-objects'); ?>">
+              <?php foreach ($zones as $zone):
+                $child_id = absint($zone['child'] ?? 0); if (!$child_id || get_post_status($child_id) !== 'publish' || (int)get_post_field('post_parent',$child_id) !== (int)$id) continue;
+                $pts = array_map(function($p){ return ((float)$p['x']).','.((float)$p['y']; }, $zone['points'] ?? []);
+                if (count($pts)<3) continue;
+                $child_status = $this->meta($child_id,'status','available');
+                $tip = $this->meta($child_id,'note') ?: get_the_title($child_id);
+              ?>
+              <a class="uaio-hotspot uaio-status-<?php echo esc_attr($child_status); ?>" href="<?php echo esc_url(get_permalink($child_id)); ?>" aria-label="<?php echo esc_attr($tip); ?>">
+                <polygon points="<?php echo esc_attr(implode(' ',$pts)); ?>"></polygon>
+                <title><?php echo esc_html($tip); ?></title>
+              </a>
+              <?php endforeach; ?>
+            </svg><?php endif; ?>
+          </div>
+          <?php endif; ?>
+          <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo apply_filters('the_content', get_post_field('post_content',$id)); ?></div><?php endif; ?>
+          <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
+        </section>
+        <?php return ob_get_clean();
+    }
+
+    public function settings_menu() {
+        add_submenu_page('edit.php?post_type=' . self::CPT, __('Plugin settings','ua-interactive-objects'), __('Settings','ua-interactive-objects'), 'manage_options', 'uaio-settings', [$this,'settings_page']);
+    }
+    public function register_settings() {
+        register_setting('uaio_settings','uaio_github_owner',['sanitize_callback'=>'sanitize_text_field']);
+        register_setting('uaio_settings','uaio_github_repo',['sanitize_callback'=>'sanitize_text_field']);
+        register_setting('uaio_settings','uaio_freemius_product_id',['sanitize_callback'=>'sanitize_text_field']);
+        register_setting('uaio_settings','uaio_freemius_plan_id',['sanitize_callback'=>'sanitize_text_field']);
+    }
+    public function settings_page() { ?>
+      <div class="wrap"><h1>UA Interactive Objects</h1><form method="post" action="options.php"><?php settings_fields('uaio_settings'); ?>
+        <h2><?php esc_html_e('Automatic updates','ua-interactive-objects'); ?></h2>
+        <table class="form-table"><tr><th><?php esc_html_e('GitHub owner','ua-interactive-objects'); ?></th><td><input name="uaio_github_owner" value="<?php echo esc_attr(get_option('uaio_github_owner','portallcomua')); ?>"></td></tr>
+        <tr><th><?php esc_html_e('Repository','ua-interactive-objects'); ?></th><td><input name="uaio_github_repo" value="<?php echo esc_attr(get_option('uaio_github_repo','UA-Interactive-Objects')); ?>"></td></tr>
+        <tr><th><?php esc_html_e('Freemius product ID','ua-interactive-objects'); ?></th><td><input name="uaio_freemius_product_id" value="<?php echo esc_attr(get_option('uaio_freemius_product_id','')); ?>"></td></tr>
+        <tr><th><?php esc_html_e('Freemius plan ID','ua-interactive-objects'); ?></th><td><input name="uaio_freemius_plan_id" value="<?php echo esc_attr(get_option('uaio_freemius_plan_id','')); ?>"></td></tr></table>
+        <?php submit_button(); ?></form><p><?php esc_html_e('Freemius checkout and entitlement verification are enabled after the product credentials and SDK integration are configured in the release build.','ua-interactive-objects'); ?></p></div>
+    <?php }
+    public function github_update($transient) {
+        if (empty($transient->checked)) return $transient;
+        $owner = get_option('uaio_github_owner','portallcomua'); $repo = get_option('uaio_github_repo','UA-Interactive-Objects');
+        $cache = get_transient('uaio_github_release');
+        if (false === $cache) {
+            $res = wp_remote_get("https://api.github.com/repos/".rawurlencode($owner)."/".rawurlencode($repo)."/releases/latest", ['timeout'=>8,'headers'=>['Accept'=>'application/vnd.github+json','User-Agent'=>'UA-Interactive-Objects']]);
+            if (is_wp_error($res) || wp_remote_retrieve_response_code($res)!==200) return $transient;
+            $cache = json_decode(wp_remote_retrieve_body($res));
+            set_transient('uaio_github_release',$cache,6*HOUR_IN_SECONDS);
+        }
+        if (empty($cache->tag_name) || empty($cache->assets[0]->browser_download_url)) return $transient;
+        $version = ltrim($cache->tag_name,'v');
+        if (version_compare($version, UAIO_VERSION, '>')) {
+            $plugin = plugin_basename(UAIO_FILE);
+            $transient->response[$plugin] = (object)['slug'=>dirname($plugin),'plugin'=>$plugin,'new_version'=>$version,'url'=>$cache->html_url,'package'=>$cache->assets[0]->browser_download_url];
+        }
+        return $transient;
+    }
+    public function plugin_info($result,$action,$args) {
+        if ($action!=='plugin_information' || empty($args->slug) || $args->slug!=='ua-interactive-objects') return $result;
+        $r = wp_remote_get('https://api.github.com/repos/'.rawurlencode(get_option('uaio_github_owner','portallcomua')).'/'.rawurlencode(get_option('uaio_github_repo','UA-Interactive-Objects')).'/releases/latest',['timeout'=>8,'headers'=>['User-Agent'=>'UA-Interactive-Objects']]);
+        if (is_wp_error($r)) return $result; $release=json_decode(wp_remote_retrieve_body($r)); if (!$release) return $result;
+        return (object)['name'=>'UA Interactive Objects','slug'=>'ua-interactive-objects','version'=>ltrim($release->tag_name,'v'),'author'=>'UA Server','homepage'=>'https://uaserver.pp.ua/','download_link'=>$release->assets[0]->browser_download_url ?? '','sections'=>['description'=>'Interactive projects, buildings, floors and apartment plans for WordPress.','changelog'=>$release->body ?? '']];
+    }
+}
+new UA_Interactive_Objects();
