@@ -171,7 +171,7 @@ final class UA_Interactive_Objects {
         $existing = $post_id ? get_post($post_id) : null;
         $is_existing_root = $existing
             && (int)$existing->post_parent === 0
-            && !in_array($existing->post_status, ['auto-draft','inherit','draft'], true);
+            && !in_array($existing->post_status, ['auto-draft','inherit','draft','trash'], true);
         if ($is_existing_root) return $data;
 
         $projects = get_posts([
