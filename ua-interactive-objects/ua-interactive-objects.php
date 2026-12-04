@@ -26,6 +26,7 @@ final class UA_Interactive_Objects {
         add_action('plugins_loaded', [$this, 'load_textdomain'], 1);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
         add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
+        add_filter('wp_insert_post_data', [$this, 'enforce_project_limit_before_save'], 10, 4);
         add_action('admin_notices', [$this, 'limit_notice']);
         add_action('admin_enqueue_scripts', [$this, 'admin_assets']);
         add_action('wp_enqueue_scripts', [$this, 'front_assets']);
@@ -150,6 +151,33 @@ final class UA_Interactive_Objects {
         }
     }
 
+    public function enforce_project_limit_before_save($data, $postarr, $unsanitized_postarr, $update) {
+        if (($data['post_type'] ?? '') !== self::CPT || $this->is_pro()) return $data;
+        $parent_id = absint($data['post_parent'] ?? 0);
+        if ($parent_id !== 0) return $data;
+
+        $post_id = absint($postarr['ID'] ?? 0);
+        $existing = $post_id ? get_post($post_id) : null;
+        $is_existing_root = $existing
+            && (int)$existing->post_parent === 0
+            && $existing->post_status !== 'auto-draft'
+            && $existing->post_status !== 'inherit';
+        if ($is_existing_root) return $data;
+
+        $projects = get_posts([
+            'post_type' => self::CPT,
+            'post_status' => ['publish','draft','private','pending','future'],
+            'numberposts' => -1,
+            'post_parent' => 0,
+            'fields' => 'ids',
+        ]);
+        if (count($projects) >= 2) {
+            $data['post_status'] = 'draft';
+            set_transient('uaio_project_limit_' . get_current_user_id(), 1, 60);
+        }
+        return $data;
+    }
+
     public function save_object($post_id, $post) {
         if (!isset($_POST[self::NONCE]) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[self::NONCE])), self::NONCE)) return;
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
@@ -165,15 +193,6 @@ final class UA_Interactive_Objects {
         foreach (['area','rooms'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, max(0, (float)$data[$key]));
         if (isset($data['image_id'])) update_post_meta($post_id, '_uaio_image_id', absint($data['image_id']));
         if (isset($data['pdf_id'])) update_post_meta($post_id, '_uaio_pdf_id', absint($data['pdf_id']));
-        if (($data['type'] ?? '') === 'project' && (int)$post->post_parent === 0 && !$this->is_pro()) {
-            $projects = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private','pending'],'numberposts'=>-1,'post_parent'=>0,'meta_key'=>'_uaio_type','meta_value'=>'project','exclude'=>[$post_id]]);
-            if (count($projects) >= 2) {
-                remove_action('save_post_' . self::CPT, [$this, 'save_object'], 10);
-                wp_update_post(['ID'=>$post_id,'post_status'=>'draft']);
-                add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
-                set_transient('uaio_project_limit_' . get_current_user_id(), 1, 60);
-            }
-        }
         if (isset($data['zones'])) {
             $decoded = json_decode($data['zones'], true);
             if (is_array($decoded)) {
