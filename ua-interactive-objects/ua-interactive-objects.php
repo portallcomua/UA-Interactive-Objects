@@ -259,6 +259,7 @@ final class UA_Interactive_Objects {
 
     public function append_single_object($content) {
         if (!is_singular(self::CPT) || !in_the_loop() || !is_main_query()) return $content;
+        if (has_shortcode($content, 'uaio_project') || has_shortcode($content, 'uaio_object')) return $content;
         return $content . $this->render_object(get_the_ID());
     }
 
