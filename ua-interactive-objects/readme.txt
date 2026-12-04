@@ -37,6 +37,11 @@ Features:
 4. Repeat for floors and apartments.
 5. Publish the objects and insert the generated shortcode into a page.
 
+== Screenshots ==
+
+1. Interactive residential complex map preview.
+2. Interactive floor plan with apartment statuses.
+
 == Frequently Asked Questions ==
 
 = Which image formats are supported? =
