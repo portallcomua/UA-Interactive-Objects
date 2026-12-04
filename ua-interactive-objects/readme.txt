@@ -4,7 +4,7 @@ Tags: interactive image, floor plan, real estate, hotspots, property map
 Requires at least: 6.2
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,10 @@ The Free edition supports up to 2 top-level projects. PRO access and Freemius ch
 
 == Changelog ==
 
-= 1.2.0 =
+= 1.2.1 =
+* Prevented public shortcode access to unpublished objects without WordPress read permission.
+* Hardened validation of image, PDF and interactive hotspot data.
+* Improved editor recovery when changing plans or cancelling freehand drawing.
 * Integrated PRO status and Freemius checkout with central UA Pay Box.
 * Removed Freemius SDK and Composer dependency.
 * Added two-project Free enforcement before publishing.
