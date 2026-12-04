@@ -137,7 +137,7 @@ final class UA_Interactive_Objects {
             <button type="button" class="button" id="uaio-undo"><?php esc_html_e('Undo', 'ua-interactive-objects'); ?></button>
             <button type="button" class="button" id="uaio-clear"><?php esc_html_e('Clear zones', 'ua-interactive-objects'); ?></button>
           </div>
-          <p class="description"><?php esc_html_e('Select an image, choose a drawing tool and mark an area. Double-click to finish a polygon or release the mouse to finish freehand. Then select the child object for this area.', 'ua-interactive-objects'); ?></p>
+          <p class="description"><?php esc_html_e('Select an image, choose a drawing tool and mark an area. Double-click or press Finish polygon to complete a polygon; release the pointer to finish freehand. Then link the area to a child object.', 'ua-interactive-objects'); ?></p>
           <div class="uaio-stage" id="uaio-stage">
             <?php if ($image): ?><img src="<?php echo esc_url($image); ?>" alt=""><?php else: ?><div class="uaio-empty"><?php esc_html_e('Choose an image to start drawing interactive areas.', 'ua-interactive-objects'); ?></div><?php endif; ?>
             <svg id="uaio-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="<?php esc_attr_e('Interactive areas editor','ua-interactive-objects'); ?>"></svg>
