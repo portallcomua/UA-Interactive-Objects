@@ -13,7 +13,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install gettext
         run: sudo apt-get update && sudo apt-get install -y gettext zip librsvg2-bin php-cli
-      - name: Check PHP syntax\n        run: php -l ua-interactive-objects/ua-interactive-objects.php\n      - name: Render WordPress screenshots\n        run: |\n          rsvg-convert -o ua-interactive-objects/assets/screenshot-1.png ua-interactive-objects/assets/screenshot-1.svg\n          rsvg-convert -o ua-interactive-objects/assets/screenshot-2.png ua-interactive-objects/assets/screenshot-2.svg\n      - name: Compile Ukrainian translation
+      - name: Check PHP syntax
+        run: php -l ua-interactive-objects/ua-interactive-objects.php
+      - name: Render WordPress screenshots
+        run: |
+          rsvg-convert -o ua-interactive-objects/assets/screenshot-1.png ua-interactive-objects/assets/screenshot-1.svg
+          rsvg-convert -o ua-interactive-objects/assets/screenshot-2.png ua-interactive-objects/assets/screenshot-2.svg
+      - name: Compile Ukrainian translation
         run: |
           if [ -f ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po ]; then
             msgfmt -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
