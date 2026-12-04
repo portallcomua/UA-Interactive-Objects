@@ -3,7 +3,7 @@
  * Plugin Name: UA Interactive Objects
  * Plugin URI: https://uaserver.pp.ua/
  * Description: Create interactive property projects, buildings, floors and apartments on image plans, then publish them with a shortcode.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: UA Server
  * Text Domain: ua-interactive-objects
  * Domain Path: /languages
@@ -12,15 +12,10 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('UAIO_VERSION', '1.1.0');
+define('UAIO_VERSION', '1.2.0');
 define('UAIO_FILE', __FILE__);
 define('UAIO_DIR', plugin_dir_path(__FILE__));
 define('UAIO_URL', plugin_dir_url(__FILE__));
-
-// Load the bundled Freemius SDK when present in release builds.
-if (file_exists(UAIO_DIR . 'vendor/autoload.php')) {
-    require_once UAIO_DIR . 'vendor/autoload.php';
-}
 
 final class UA_Interactive_Objects {
     const CPT = 'uaio_object';
@@ -38,6 +33,7 @@ final class UA_Interactive_Objects {
         add_filter('the_content', [$this, 'append_single_object']);
         add_action('admin_menu', [$this, 'settings_menu']);
         add_action('admin_init', [$this, 'register_settings']);
+        add_action('plugins_loaded', [$this, 'register_paybox_service'], 30);
         add_filter('pre_set_site_transient_update_plugins', [$this, 'github_update']);
         add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
     }
@@ -206,9 +202,60 @@ final class UA_Interactive_Objects {
         wp_enqueue_script('uaio-front', UAIO_URL . 'assets/front.js', [], UAIO_VERSION, true);
     }
 
+    /**
+     * UA Pay Box is the single source of truth for payments and PRO access.
+     * Freemius credentials stay in UA Project Manager; this plugin stores no secrets.
+     */
+    private function paybox_service() {
+        if (!class_exists('\\UAPM\\PayBox\\UPB_Services')) return null;
+        $class = '\\UAPM\\PayBox\\UPB_Services';
+        $service = $class::by_slug('ua-interactive-objects');
+        if (!$service) {
+            $id = $class::register('ua-interactive-objects', 'UA Interactive Objects', [
+                'service_type' => 'license',
+                'description' => 'UA Interactive Objects PRO — unlimited projects and advanced interactive object features.',
+                'enabled' => 1,
+            ]);
+            if ($id) $service = $class::get($id);
+        }
+        return is_array($service) ? $service : null;
+    }
+
+    public function register_paybox_service() {
+        $this->paybox_service();
+    }
+
     private function is_pro() {
-        if (function_exists('uaio_fs')) { $fs = uaio_fs(); if (is_object($fs) && method_exists($fs, 'can_use_premium_code')) return (bool)$fs->can_use_premium_code(); }
+        $service = $this->paybox_service();
+        if (!$service || empty($service['id'])) return false;
+        $service_id = absint($service['id']);
+        $emails = [];
+        $admin_email = sanitize_email(get_option('admin_email'));
+        if (is_email($admin_email)) $emails[] = $admin_email;
+        $user = wp_get_current_user();
+        if ($user && is_email($user->user_email)) $emails[] = sanitize_email($user->user_email);
+        $emails = array_unique($emails);
+
+        if (class_exists('\\UAPM\\PayBox\\UPB_Freemius')) {
+            foreach ($emails as $email) {
+                $license = \\UAPM\\PayBox\\UPB_Freemius::get_email_license($service_id, $email);
+                if ($license && isset($license->status) && $license->status === 'active'
+                    && (empty($license->expires) || (int)$license->expires > time())) return true;
+            }
+        }
+        if (is_user_logged_in() && class_exists('\\UAPM\\PayBox\\UPB_Premium')) {
+            return (bool) \\UAPM\\PayBox\\UPB_Premium::is_active(get_current_user_id(), $service_id);
+        }
         return false;
+    }
+
+    private function paybox_checkout_url($service) {
+        if (!$service || empty($service['enabled']) || empty($service['freemius_product_id']) || empty($service['freemius_plan_id']) || empty($service['freemius_secret_key'])) return '';
+        if (!class_exists('\\UAPM\\PayBox\\UPB_Freemius')) return '';
+        $url = \\UAPM\\PayBox\\UPB_Freemius::checkout_url($service);
+        $email = sanitize_email(get_option('admin_email'));
+        if ($url && is_email($email)) $url = add_query_arg(['user_email'=>$email,'readonly_user'=>'true'], $url);
+        return $url;
     }
 
     public function limit_notice() {
@@ -337,7 +384,21 @@ final class UA_Interactive_Objects {
         <table class="form-table"><tr><th><?php esc_html_e('GitHub owner','ua-interactive-objects'); ?></th><td><input name="uaio_github_owner" value="<?php echo esc_attr(get_option('uaio_github_owner','portallcomua')); ?>"></td></tr>
         <tr><th><?php esc_html_e('Repository','ua-interactive-objects'); ?></th><td><input name="uaio_github_repo" value="<?php echo esc_attr(get_option('uaio_github_repo','UA-Interactive-Objects')); ?>"></td></tr>
         </table>
-        <?php submit_button(); ?></form><p><?php esc_html_e('GitHub releases are used for plugin updates. Freemius licensing is integrated in the commercial build after the product-specific SDK snippet is supplied.','ua-interactive-objects'); ?></p></div>
+        <?php submit_button(); ?></form>
+        <hr><h2><?php esc_html_e('PRO subscription','ua-interactive-objects'); ?></h2>
+        <?php $service = $this->paybox_service(); $is_pro = $this->is_pro(); ?>
+        <?php if ($is_pro): ?>
+          <p><strong><?php esc_html_e('PRO is active on this site. Unlimited projects are enabled.','ua-interactive-objects'); ?></strong></p>
+        <?php elseif (!$service): ?>
+          <p><?php esc_html_e('UA Project Manager with UA Pay Box is required for PRO activation. The Free edition remains available.','ua-interactive-objects'); ?></p>
+        <?php else: ?>
+          <p><?php esc_html_e('Free edition: up to 2 projects. PRO: unlimited projects and all premium features.','ua-interactive-objects'); ?></p>
+          <?php $checkout = $this->paybox_checkout_url($service); ?>
+          <?php if ($checkout): ?><p><a class="button button-primary" href="<?php echo esc_url($checkout); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Upgrade to PRO','ua-interactive-objects'); ?></a></p><?php else: ?><p><?php esc_html_e('The product is registered in UA Pay Box. Configure its Freemius Product ID, Plan ID and Product Secret Key in UA Project Manager → UA Pay Box → Services.','ua-interactive-objects'); ?></p><?php endif; ?>
+          <p><a href="<?php echo esc_url(admin_url('admin.php?page=uapm-paybox-services')); ?>"><?php esc_html_e('Open UA Pay Box settings','ua-interactive-objects'); ?></a></p>
+        <?php endif; ?>
+        <p><?php esc_html_e('Payments and license verification are handled centrally by UA Project Manager / UA Pay Box. No Freemius SDK or secret keys are stored in this plugin.','ua-interactive-objects'); ?></p>
+        </div>
     <?php }
     private function get_update_metadata() {
         $cache = get_transient('uaio_update_metadata');
