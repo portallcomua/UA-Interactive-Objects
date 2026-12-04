@@ -103,11 +103,15 @@ final class UA_Interactive_Objects {
     public function map_box($post) {
         $image_id = absint($this->meta($post->ID, 'image_id', 0));
         $image = $image_id ? wp_get_attachment_image_url($image_id, 'large') : '';
+        $pdf_id = absint($this->meta($post->ID, 'pdf_id', 0));
+        $pdf_url = $pdf_id ? wp_get_attachment_url($pdf_id) : '';
         $zones = $this->meta($post->ID, 'zones', '[]');
         $children = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private'],'numberposts'=>-1,'post_parent'=>$post->ID,'orderby'=>'menu_order title','order'=>'ASC']);
         ?>
         <div class="uaio-map-editor" data-image="<?php echo esc_url($image); ?>">
           <input type="hidden" name="uaio[image_id]" id="uaio-image-id" value="<?php echo esc_attr($image_id); ?>">
+          <input type="hidden" name="uaio[pdf_id]" id="uaio-pdf-id" value="<?php echo esc_attr($pdf_id); ?>">
+          <div class="uaio-pdf-control"><button type="button" class="button" id="uaio-select-pdf"><?php esc_html_e('Attach PDF document','ua-interactive-objects'); ?></button><span id="uaio-pdf-name"><?php echo $pdf_url ? esc_html(basename($pdf_url)) : esc_html__('No PDF attached','ua-interactive-objects'); ?></span></div>
           <input type="hidden" name="uaio[zones]" id="uaio-zones" value="<?php echo esc_attr($zones); ?>">
           <div class="uaio-toolbar">
             <button type="button" class="button button-primary" id="uaio-select-image"><?php esc_html_e('Choose image / plan', 'ua-interactive-objects'); ?></button>
@@ -154,6 +158,7 @@ final class UA_Interactive_Objects {
         foreach (['price','number','note'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field($data[$key]));
         foreach (['area','rooms'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, max(0, (float)$data[$key]));
         if (isset($data['image_id'])) update_post_meta($post_id, '_uaio_image_id', absint($data['image_id']));
+        if (isset($data['pdf_id'])) update_post_meta($post_id, '_uaio_pdf_id', absint($data['pdf_id']));
         if (($data['type'] ?? '') === 'project' && (int)$post->post_parent === 0 && !$this->is_pro()) {
             $projects = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private','pending'],'numberposts'=>-1,'post_parent'=>0,'meta_key'=>'_uaio_type','meta_value'=>'project','exclude'=>[$post_id]]);
             if (count($projects) >= 2) {
@@ -274,6 +279,7 @@ final class UA_Interactive_Objects {
           </div>
           <?php endif; ?>
           <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo wp_kses_post(wpautop(do_shortcode(get_post_field('post_content',$id)))); ?></div><?php endif; ?>
+          <?php $pdf_id = absint($this->meta($id,'pdf_id',0)); if ($pdf_id && wp_get_attachment_url($pdf_id)): ?><p class="uaio-pdf-link"><a href="<?php echo esc_url(wp_get_attachment_url($pdf_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Open attached PDF plan','ua-interactive-objects'); ?></a></p><?php endif; ?>
           <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
           <footer class="uaio-credit"><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Interactive Objects</a> · <a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Server</a></footer>
         </section>
