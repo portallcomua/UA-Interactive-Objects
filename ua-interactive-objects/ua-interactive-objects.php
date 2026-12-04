@@ -238,7 +238,7 @@ final class UA_Interactive_Objects {
             <?php if (is_array($zones)): ?><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" role="group" aria-label="<?php esc_attr_e('Interactive areas','ua-interactive-objects'); ?>">
               <?php foreach ($zones as $zone):
                 $child_id = absint($zone['child'] ?? 0); if (!$child_id || get_post_status($child_id) !== 'publish' || (int)get_post_field('post_parent',$child_id) !== (int)$id) continue;
-                $pts = array_map(function($p){ return ((float)$p['x']).','.((float)$p['y']; }, $zone['points'] ?? []);
+                $pts = array_map(function($p){ return ((float)$p['x']).','.((float)$p['y']); }, $zone['points'] ?? []);
                 if (count($pts)<3) continue;
                 $child_status = $this->meta($child_id,'status','available');
                 $tip = $this->meta($child_id,'note') ?: get_the_title($child_id);
@@ -251,7 +251,7 @@ final class UA_Interactive_Objects {
             </svg><?php endif; ?>
           </div>
           <?php endif; ?>
-          <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo apply_filters('the_content', get_post_field('post_content',$id)); ?></div><?php endif; ?>
+          <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo wp_kses_post(wpautop(do_shortcode(get_post_field('post_content',$id)))); ?></div><?php endif; ?>
           <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
         </section>
         <?php return ob_get_clean();
