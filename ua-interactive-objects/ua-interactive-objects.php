@@ -213,6 +213,16 @@ final class UA_Interactive_Objects {
         }
     }
 
+    private function type_label($type) {
+        $labels = ['project'=>'Project / Complex','building'=>'Building','section'=>'Section','floor'=>'Floor','unit'=>'Apartment / Unit','custom'=>'Other object'];
+        return isset($labels[$type]) ? __($labels[$type], 'ua-interactive-objects') : __('Other object', 'ua-interactive-objects');
+    }
+
+    private function status_label($status) {
+        $labels = ['available'=>'Available','reserved'=>'Reserved','sold'=>'Sold','unavailable'=>'Unavailable'];
+        return isset($labels[$status]) ? __($labels[$status], 'ua-interactive-objects') : __('Available', 'ua-interactive-objects');
+    }
+
     private function object_card($id) {
         $p = get_post($id);
         if (!$p) return '';
@@ -227,7 +237,7 @@ final class UA_Interactive_Objects {
         <a class="uaio-card uaio-status-<?php echo esc_attr($status); ?>" href="<?php echo esc_url(get_permalink($id)); ?>">
           <?php echo $image; ?>
           <span class="uaio-card-body"><strong><?php echo esc_html(get_the_title($id)); ?></strong>
-          <small><?php echo esc_html(ucfirst($type)); ?> · <?php echo esc_html(ucfirst($status)); ?></small>
+          <small><?php echo esc_html($this->type_label($type)); ?> · <?php echo esc_html($this->status_label($status)); ?></small>
           <?php if ($area) : ?><small><?php echo esc_html($area); ?> m²</small><?php endif; ?>
           <?php if ($rooms) : ?><small><?php echo esc_html($rooms); ?> <?php esc_html_e('rooms','ua-interactive-objects'); ?></small><?php endif; ?>
           <?php if ($price) : ?><b><?php echo esc_html($price); ?></b><?php endif; ?></span>
@@ -274,7 +284,7 @@ final class UA_Interactive_Objects {
         $available = $unit_counts['available']; $total = $unit_counts['total'];
         ob_start(); ?>
         <section class="uaio-object" data-uaio-object="<?php echo esc_attr($id); ?>">
-          <header class="uaio-heading"><div><span class="uaio-eyebrow"><?php echo esc_html(ucfirst($type)); ?></span><h2><?php echo esc_html(get_the_title($id)); ?></h2></div>
+          <header class="uaio-heading"><div><span class="uaio-eyebrow"><?php echo esc_html($this->type_label($type)); ?></span><h2><?php echo esc_html(get_the_title($id)); ?></h2></div>
           <?php if ($total): ?><div class="uaio-count"><strong><?php echo esc_html($available); ?></strong><span><?php esc_html_e('available of','ua-interactive-objects'); ?> <?php echo esc_html($total); ?></span></div><?php endif; ?></header>
           <?php if ($image): ?>
           <div class="uaio-map" data-uaio-map>
