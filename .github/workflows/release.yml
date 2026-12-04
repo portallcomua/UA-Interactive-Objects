@@ -19,6 +19,11 @@ jobs:
         run: |
           rsvg-convert -o ua-interactive-objects/assets/screenshot-1.png ua-interactive-objects/assets/screenshot-1.svg
           rsvg-convert -o ua-interactive-objects/assets/screenshot-2.png ua-interactive-objects/assets/screenshot-2.svg
+          mkdir -p assets
+          rsvg-convert -o assets/icon-256x256.png assets/icon-256x256.svg
+          rsvg-convert -o assets/banner-772x250.png assets/banner-772x250.svg
+          rsvg-convert -o assets/screenshot-1.png assets/screenshot-1.svg
+          rsvg-convert -o assets/screenshot-2.png assets/screenshot-2.svg
       - name: Compile Ukrainian translation
         run: |
           if [ -f ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po ]; then
