@@ -1,0 +1,13 @@
+{
+  "name": "uaserver/ua-interactive-objects",
+  "description": "Interactive real-estate maps for WordPress",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "freemius/wordpress-sdk": "^2.0"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true
+  }
+}
