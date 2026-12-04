@@ -38,14 +38,14 @@
   }
   function renderList() {
     list.innerHTML='';
-    if (!zones.length) { list.innerHTML='<p class="description">No areas drawn yet.</p>'; save(); return; }
+    if (!zones.length) { list.textContent=''; const p=document.createElement('p'); p.className='description'; p.textContent=(UAIOAdmin.strings.noAreas||'No areas drawn yet.'); list.appendChild(p); save(); return; }
     zones.forEach((z,i)=>{
       const row=document.createElement('div'); row.className='uaio-zone-row'+(i===selected?' is-selected':'');
-      const title=document.createElement('strong'); title.textContent='Area '+(i+1); row.appendChild(title);
+      const title=document.createElement('strong'); title.textContent=(UAIOAdmin.strings.area||'Area')+' '+(i+1); row.appendChild(title);
       const select=document.createElement('select'); select.innerHTML=options.innerHTML; select.value=String(z.child||'');
       select.addEventListener('change',()=>{z.child=parseInt(select.value,10)||0;save();});
       row.appendChild(select);
-      const del=document.createElement('button'); del.type='button'; del.className='button-link-delete'; del.textContent='Delete';
+      const del=document.createElement('button'); del.type='button'; del.className='button-link-delete'; del.textContent=UAIOAdmin.strings.delete||'Delete';
       del.addEventListener('click',()=>{zones.splice(i,1);selected=-1;renderList();draw();});
       row.appendChild(del);
       row.addEventListener('click',e=>{if(e.target===select||e.target===del)return;selected=i;draw();renderList();});
@@ -87,6 +87,8 @@
   stage.addEventListener('pointerup',()=>{if(drawing&&tool==='freehand')finish();});
   document.getElementById('uaio-undo').addEventListener('click',()=>{if(current.length){current.pop();draw();}else if(zones.length){zones.pop();selected=-1;renderList();draw();}});
   document.getElementById('uaio-clear').addEventListener('click',()=>{if(window.confirm((window.UAIOAdmin&&UAIOAdmin.strings.confirmClear)||'Clear all areas?')){zones=[];current=[];selected=-1;renderList();draw();}});
+  const pdfButton=document.getElementById('uaio-select-pdf');
+  if(pdfButton){pdfButton.addEventListener('click',e=>{e.preventDefault();const frame=wp.media({title:'Choose PDF document',button:{text:'Attach PDF'},multiple:false,library:{type:'application/pdf'}});frame.on('select',()=>{const a=frame.state().get('selection').first().toJSON();document.getElementById('uaio-pdf-id').value=a.id;document.getElementById('uaio-pdf-name').textContent=a.filename||a.title||'PDF attached';});frame.open();});}
   const img=stage.querySelector('img');
   if(img){img.addEventListener('load',draw);if(img.complete)draw();}
   renderList();
