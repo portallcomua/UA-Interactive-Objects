@@ -16,7 +16,7 @@ jobs:
           php-version: '8.2'
           coverage: none
       - name: PHP syntax
-        run: php -l ua-interactive-objects/ua-interactive-objects.php
+        run: find ua-interactive-objects -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: JavaScript syntax
         run: |
           node --check ua-interactive-objects/assets/admin.js
@@ -24,7 +24,7 @@ jobs:
       - name: Compile translations
         run: |
           sudo apt-get update && sudo apt-get install -y gettext
-          msgfmt -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
+          msgfmt --check -o ua-interactive-objects/languages/ua-interactive-objects-uk_UA.mo ua-interactive-objects/languages/ua-interactive-objects-uk_UA.po
       - name: Build installable ZIP
         run: |
           zip -r ua-interactive-objects.zip ua-interactive-objects -x '*/.DS_Store'
