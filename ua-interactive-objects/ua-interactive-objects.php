@@ -131,8 +131,9 @@ final class UA_Interactive_Objects {
           <input type="hidden" name="uaio[zones]" id="uaio-zones" value="<?php echo esc_attr($zones); ?>">
           <div class="uaio-toolbar">
             <button type="button" class="button button-primary" id="uaio-select-image"><?php esc_html_e('Choose image / plan', 'ua-interactive-objects'); ?></button>
-            <button type="button" class="button" data-tool="polygon"><?php esc_html_e('Draw polygon', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button button-primary" data-tool="polygon"><?php esc_html_e('Draw polygon', 'ua-interactive-objects'); ?></button>
             <button type="button" class="button" data-tool="freehand"><?php esc_html_e('Freehand', 'ua-interactive-objects'); ?></button>
+            <button type="button" class="button" id="uaio-finish" disabled><?php esc_html_e('Finish polygon', 'ua-interactive-objects'); ?></button>
             <button type="button" class="button" id="uaio-undo"><?php esc_html_e('Undo', 'ua-interactive-objects'); ?></button>
             <button type="button" class="button" id="uaio-clear"><?php esc_html_e('Clear zones', 'ua-interactive-objects'); ?></button>
           </div>
