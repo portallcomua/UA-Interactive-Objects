@@ -199,22 +199,24 @@ final class UA_Interactive_Objects {
         if (!is_array($data)) return;
         $allowed = ['type'=>['project','building','section','floor','unit','custom'], 'status'=>['available','reserved','sold','unavailable']];
         foreach (['type','status'] as $key) {
-            $value = isset($data[$key]) ? sanitize_key($data[$key]) : ($key === 'type' ? 'project' : 'available');
+            $value = isset($data[$key]) && is_scalar($data[$key]) ? sanitize_key((string)$data[$key]) : ($key === 'type' ? 'project' : 'available');
             if (!in_array($value, $allowed[$key], true)) continue;
             update_post_meta($post_id, '_uaio_' . $key, $value);
         }
-        foreach (['price','number','note'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field($data[$key]));
-        if (isset($data['area'])) {
+        foreach (['price','number','note'] as $key) {
+            if (isset($data[$key]) && is_scalar($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field((string)$data[$key]));
+        }
+        if (isset($data['area']) && is_numeric($data['area'])) {
             $area = (float)$data['area'];
             update_post_meta($post_id, '_uaio_area', is_finite($area) ? max(0, min(100000000, $area)) : 0);
         }
         if (isset($data['rooms'])) update_post_meta($post_id, '_uaio_rooms', absint($data['rooms']));
-        if (isset($data['image_id'])) {
+        if (isset($data['image_id']) && is_scalar($data['image_id'])) {
             $image_id = absint($data['image_id']);
             if ($image_id && !wp_attachment_is_image($image_id)) $image_id = 0;
             update_post_meta($post_id, '_uaio_image_id', $image_id);
         }
-        if (isset($data['pdf_id'])) {
+        if (isset($data['pdf_id']) && is_scalar($data['pdf_id'])) {
             $pdf_id = absint($data['pdf_id']);
             $mime = $pdf_id ? get_post_mime_type($pdf_id) : '';
             if ($pdf_id && $mime !== 'application/pdf') $pdf_id = 0;
@@ -228,15 +230,15 @@ final class UA_Interactive_Objects {
                     if (!is_array($zone) || empty($zone['points']) || !is_array($zone['points'])) continue;
                     $points = [];
                     foreach (array_slice($zone['points'], 0, 1000) as $point) {
-                        if (!is_array($point) || !isset($point['x'], $point['y'])) continue;
+                        if (!is_array($point) || !isset($point['x'], $point['y']) || !is_numeric($point['x']) || !is_numeric($point['y'])) continue;
                         $x = (float)$point['x']; $y = (float)$point['y'];
                         if (!is_finite($x) || !is_finite($y)) continue;
                         $points[] = ['x'=>max(0,min(1000,$x)), 'y'=>max(0,min(1000,$y))];
                     }
                     if (count($points) < 3) continue;
-                    $child_id = absint($zone['child'] ?? 0);
+                    $child_id = isset($zone['child']) && is_scalar($zone['child']) ? absint($zone['child']) : 0;
                     if ($child_id && (get_post_type($child_id) !== self::CPT || (int)get_post_field('post_parent', $child_id) !== (int)$post_id)) $child_id = 0;
-                    $zone_id = sanitize_key($zone['id'] ?? '');
+                    $zone_id = isset($zone['id']) && is_scalar($zone['id']) ? sanitize_key((string)$zone['id']) : '';
                     if (!$zone_id) $zone_id = 'zone-' . wp_generate_uuid4();
                     $clean[] = ['id'=>$zone_id, 'child'=>$child_id, 'points'=>$points];
                 }
