@@ -3,5 +3,5 @@
   "package_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest/download/ua-interactive-objects.zip",
   "details_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest",
   "description": "Interactive real-estate projects, buildings, floors and apartment plans for WordPress.",
-  "changelog": "<h4>1.2.1</h4><ul><li>Security: unpublished objects are no longer exposed by public shortcodes</li><li>Validated and bounded image, PDF and hotspot metadata</li><li>Improved mobile drawing editor recovery and plan replacement</li></ul>"
+  "changelog": "<h4>1.2.1</h4><ul><li>Security: unpublished objects are no longer exposed by public shortcodes</li><li>Validated and bounded image, PDF and hotspot metadata</li><li>Improved mobile drawing editor recovery and plan replacement</li><li>Additional validation and compatibility hardening</li></ul>"
 }
