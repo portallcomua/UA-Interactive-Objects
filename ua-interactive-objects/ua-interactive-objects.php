@@ -210,7 +210,7 @@ final class UA_Interactive_Objects {
             $area = (float)$data['area'];
             update_post_meta($post_id, '_uaio_area', is_finite($area) ? max(0, min(100000000, $area)) : 0);
         }
-        if (isset($data['rooms'])) update_post_meta($post_id, '_uaio_rooms', absint($data['rooms']));
+        if (isset($data['rooms']) && is_scalar($data['rooms'])) update_post_meta($post_id, '_uaio_rooms', absint($data['rooms']));
         if (isset($data['image_id']) && is_scalar($data['image_id'])) {
             $image_id = absint($data['image_id']);
             if ($image_id && !wp_attachment_is_image($image_id)) $image_id = 0;
