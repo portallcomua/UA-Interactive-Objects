@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "package_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest/download/ua-interactive-objects.zip",
   "details_url": "https://github.com/portallcomua/UA-Interactive-Objects/releases/latest",
   "description": "Interactive real-estate projects, buildings, floors and apartment plans for WordPress.",
-  "changelog": "<h4>1.2.0</h4><ul><li>Central UA Pay Box / Freemius Checkout integration — no SDK or Composer dependency</li><li>PRO status verification through the shared license service</li><li>Free edition limited to two top-level projects</li><li>Interactive hotspot tooltips and improved mobile map behavior</li><li>Ukrainian translation and updated documentation</li></ul>"
+  "changelog": "<h4>1.2.1</h4><ul><li>Security: unpublished objects are no longer exposed by public shortcodes</li><li>Validated and bounded image, PDF and hotspot metadata</li><li>Improved mobile drawing editor recovery and plan replacement</li></ul>"
 }
