@@ -3,7 +3,7 @@
  * Plugin Name: UA Interactive Objects
  * Plugin URI: https://uaserver.pp.ua/
  * Description: Create interactive property projects, buildings, floors and apartments on image plans, then publish them with a shortcode.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: UA Server
  * Text Domain: ua-interactive-objects
  * Domain Path: /languages
@@ -12,7 +12,7 @@
  */
 if (!defined('ABSPATH')) exit;
 
-define('UAIO_VERSION', '1.2.0');
+define('UAIO_VERSION', '1.2.1');
 define('UAIO_FILE', __FILE__);
 define('UAIO_DIR', plugin_dir_path(__FILE__));
 define('UAIO_URL', plugin_dir_url(__FILE__));
@@ -190,10 +190,13 @@ final class UA_Interactive_Objects {
     }
 
     public function save_object($post_id, $post) {
+        if (!$post || $post->post_type !== self::CPT) return;
+        if (wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) return;
         if (!isset($_POST[self::NONCE]) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST[self::NONCE])), self::NONCE)) return;
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
         if (!current_user_can('edit_post', $post_id)) return;
         $data = isset($_POST['uaio']) ? wp_unslash($_POST['uaio']) : [];
+        if (!is_array($data)) return;
         $allowed = ['type'=>['project','building','section','floor','unit','custom'], 'status'=>['available','reserved','sold','unavailable']];
         foreach (['type','status'] as $key) {
             $value = isset($data[$key]) ? sanitize_key($data[$key]) : ($key === 'type' ? 'project' : 'available');
@@ -201,26 +204,41 @@ final class UA_Interactive_Objects {
             update_post_meta($post_id, '_uaio_' . $key, $value);
         }
         foreach (['price','number','note'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field($data[$key]));
-        foreach (['area','rooms'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, max(0, (float)$data[$key]));
-        if (isset($data['image_id'])) update_post_meta($post_id, '_uaio_image_id', absint($data['image_id']));
-        if (isset($data['pdf_id'])) update_post_meta($post_id, '_uaio_pdf_id', absint($data['pdf_id']));
-        if (isset($data['zones'])) {
+        if (isset($data['area'])) {
+            $area = (float)$data['area'];
+            update_post_meta($post_id, '_uaio_area', is_finite($area) ? max(0, min(100000000, $area)) : 0);
+        }
+        if (isset($data['rooms'])) update_post_meta($post_id, '_uaio_rooms', absint($data['rooms']));
+        if (isset($data['image_id'])) {
+            $image_id = absint($data['image_id']);
+            if ($image_id && !wp_attachment_is_image($image_id)) $image_id = 0;
+            update_post_meta($post_id, '_uaio_image_id', $image_id);
+        }
+        if (isset($data['pdf_id'])) {
+            $pdf_id = absint($data['pdf_id']);
+            $mime = $pdf_id ? get_post_mime_type($pdf_id) : '';
+            if ($pdf_id && $mime !== 'application/pdf') $pdf_id = 0;
+            update_post_meta($post_id, '_uaio_pdf_id', $pdf_id);
+        }
+        if (isset($data['zones']) && is_string($data['zones'])) {
             $decoded = json_decode($data['zones'], true);
             if (is_array($decoded)) {
                 $clean = [];
-                foreach ($decoded as $zone) {
-                    if (empty($zone['points']) || !is_array($zone['points'])) continue;
+                foreach (array_slice($decoded, 0, 500) as $zone) {
+                    if (!is_array($zone) || empty($zone['points']) || !is_array($zone['points'])) continue;
                     $points = [];
-                    foreach ($zone['points'] as $point) {
-                        if (!isset($point['x'],$point['y'])) continue;
-                        $points[] = ['x'=>max(0,min(1000,(float)$point['x'])), 'y'=>max(0,min(1000,(float)$point['y']))];
+                    foreach (array_slice($zone['points'], 0, 1000) as $point) {
+                        if (!is_array($point) || !isset($point['x'], $point['y'])) continue;
+                        $x = (float)$point['x']; $y = (float)$point['y'];
+                        if (!is_finite($x) || !is_finite($y)) continue;
+                        $points[] = ['x'=>max(0,min(1000,$x)), 'y'=>max(0,min(1000,$y))];
                     }
                     if (count($points) < 3) continue;
                     $child_id = absint($zone['child'] ?? 0);
-                    if ($child_id && (get_post_type($child_id) !== self::CPT || (int)get_post_field('post_parent', $child_id) !== (int)$post_id)) {
-                        $child_id = 0;
-                    }
-                    $clean[] = ['id'=>sanitize_text_field($zone['id'] ?? wp_generate_uuid4()), 'child'=>$child_id, 'points'=>array_slice($points, 0, 1000)];
+                    if ($child_id && (get_post_type($child_id) !== self::CPT || (int)get_post_field('post_parent', $child_id) !== (int)$post_id)) $child_id = 0;
+                    $zone_id = sanitize_key($zone['id'] ?? '');
+                    if (!$zone_id) $zone_id = 'zone-' . wp_generate_uuid4();
+                    $clean[] = ['id'=>$zone_id, 'child'=>$child_id, 'points'=>$points];
                 }
                 update_post_meta($post_id, '_uaio_zones', wp_json_encode($clean));
             }
@@ -356,6 +374,8 @@ final class UA_Interactive_Objects {
         $atts = shortcode_atts(['id'=>0], $atts, 'uaio_project');
         $id = absint($atts['id']);
         if (!$id || get_post_type($id) !== self::CPT) return '';
+        $post = get_post($id);
+        if (!$post || ($post->post_status !== 'publish' && !current_user_can('read_post', $id))) return '';
         return $this->render_object($id);
     }
 
@@ -383,6 +403,9 @@ final class UA_Interactive_Objects {
     }
 
     private function render_object($id) {
+        $object = get_post($id);
+        if (!$object || $object->post_type !== self::CPT) return '';
+        if ($object->post_status !== 'publish' && !current_user_can('read_post', $id)) return '';
         $image_id = absint($this->meta($id, 'image_id', 0));
         $image = $image_id ? wp_get_attachment_image_url($image_id, 'full') : get_the_post_thumbnail_url($id, 'full');
         $zones = json_decode($this->meta($id, 'zones', '[]'), true);
@@ -428,7 +451,7 @@ final class UA_Interactive_Objects {
                 echo '<div class="uaio-description">' . $description . '</div>';
             }
           ?>
-          <?php $pdf_id = absint($this->meta($id,'pdf_id',0)); if ($pdf_id && wp_get_attachment_url($pdf_id)): ?><p class="uaio-pdf-link"><a href="<?php echo esc_url(wp_get_attachment_url($pdf_id)); ?>" target="_blank" rel="noopener"><?php esc_html_e('Open attached PDF plan','ua-interactive-objects'); ?></a></p><?php endif; ?>
+          <?php $pdf_id = absint($this->meta($id,'pdf_id',0)); $pdf_url = $pdf_id && get_post_mime_type($pdf_id) === 'application/pdf' ? wp_get_attachment_url($pdf_id) : ''; if ($pdf_url): ?><p class="uaio-pdf-link"><a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Open attached PDF plan','ua-interactive-objects'); ?></a></p><?php endif; ?>
           <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
           <footer class="uaio-credit"><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Interactive Objects</a> · <a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Server</a></footer>
         </section>
