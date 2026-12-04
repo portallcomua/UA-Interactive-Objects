@@ -232,7 +232,7 @@ final class UA_Interactive_Objects {
         wp_enqueue_media();
         wp_enqueue_style('uaio-admin', UAIO_URL . 'assets/admin.css', [], UAIO_VERSION);
         wp_enqueue_script('uaio-admin', UAIO_URL . 'assets/admin.js', ['jquery'], UAIO_VERSION, true);
-        wp_localize_script('uaio-admin', 'UAIOAdmin', ['strings'=>['confirmClear'=>__('Delete all drawn areas?','ua-interactive-objects'),'untitled'=>__('Unnamed area','ua-interactive-objects'),'noAreas'=>__('No areas drawn yet.','ua-interactive-objects'),'area'=>__('Area','ua-interactive-objects'),'delete'=>__('Delete','ua-interactive-objects'),'pdfTitle'=>__('Choose PDF document','ua-interactive-objects'),'attachPdf'=>__('Attach PDF','ua-interactive-objects'),'pdfAttached'=>__('PDF attached','ua-interactive-objects')]]);
+        wp_localize_script('uaio-admin', 'UAIOAdmin', ['strings'=>['confirmClear'=>__('Delete all drawn areas?','ua-interactive-objects'),'untitled'=>__('Unnamed area','ua-interactive-objects'),'noAreas'=>__('No areas drawn yet.','ua-interactive-objects'),'area'=>__('Area','ua-interactive-objects'),'delete'=>__('Delete','ua-interactive-objects'),'pdfTitle'=>__('Choose PDF document','ua-interactive-objects'),'attachPdf'=>__('Attach PDF','ua-interactive-objects'),'pdfAttached'=>__('PDF attached','ua-interactive-objects'),'imageTitle'=>__('Choose plan or image','ua-interactive-objects'),'imageButton'=>__('Use this image','ua-interactive-objects')]]);
     }
 
     public function front_assets() {
