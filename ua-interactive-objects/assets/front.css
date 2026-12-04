@@ -5,3 +5,11 @@
 .uaio-hotspot.uaio-status-sold polygon{fill:rgba(220,53,69,.2);stroke:#dc3545}
 .uaio-hotspot.uaio-status-unavailable polygon{fill:rgba(108,117,125,.18);stroke:#6c757d}
 .uaio-hotspot:hover polygon,.uaio-hotspot:focus polygon,.uaio-hotspot.is-active polygon{fill:rgba(255,196,0,.48);stroke:#ffb900;stroke-width:4}
+
+.uaio-map{isolation:isolate}
+.uaio-tooltip{position:absolute;z-index:5;display:none;max-width:min(280px,80vw);padding:9px 12px;border-radius:7px;background:#152b45;color:#fff;font-size:13px;line-height:1.4;white-space:normal;pointer-events:none;box-shadow:0 5px 18px rgba(0,0,0,.2);transform:translate(-50%,-115%)}
+.uaio-tooltip.is-visible{display:block}
+.uaio-hotspot{cursor:pointer}
+.uaio-hotspot.uaio-status-available polygon{fill:rgba(40,167,69,.18);stroke:#239b56}
+.uaio-hotspot.uaio-status-unavailable polygon{fill:rgba(108,117,125,.18);stroke:#6c757d}
+.uaio-hotspot:focus-visible{outline:none}
