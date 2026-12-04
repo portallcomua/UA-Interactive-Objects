@@ -270,7 +270,8 @@ final class UA_Interactive_Objects {
         $zones = json_decode($this->meta($id, 'zones', '[]'), true);
         $children = get_posts(['post_type'=>self::CPT,'post_status'=>'publish','post_parent'=>$id,'numberposts'=>-1,'orderby'=>'menu_order title','order'=>'ASC']);
         $type = $this->meta($id, 'type', 'project');
-        $unit_counts = $this->count_units($id);\n        $available = $unit_counts['available']; $total = $unit_counts['total'];
+        $unit_counts = $this->count_units($id);
+        $available = $unit_counts['available']; $total = $unit_counts['total'];
         ob_start(); ?>
         <section class="uaio-object" data-uaio-object="<?php echo esc_attr($id); ?>">
           <header class="uaio-heading"><div><span class="uaio-eyebrow"><?php echo esc_html(ucfirst($type)); ?></span><h2><?php echo esc_html(get_the_title($id)); ?></h2></div>
