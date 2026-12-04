@@ -319,17 +319,14 @@ final class UA_Interactive_Objects {
     public function register_settings() {
         register_setting('uaio_settings','uaio_github_owner',['sanitize_callback'=>'sanitize_text_field']);
         register_setting('uaio_settings','uaio_github_repo',['sanitize_callback'=>'sanitize_text_field']);
-        register_setting('uaio_settings','uaio_freemius_product_id',['sanitize_callback'=>'sanitize_text_field']);
-        register_setting('uaio_settings','uaio_freemius_plan_id',['sanitize_callback'=>'sanitize_text_field']);
     }
     public function settings_page() { ?>
       <div class="wrap"><h1>UA Interactive Objects</h1><form method="post" action="options.php"><?php settings_fields('uaio_settings'); ?>
         <h2><?php esc_html_e('Automatic updates','ua-interactive-objects'); ?></h2>
         <table class="form-table"><tr><th><?php esc_html_e('GitHub owner','ua-interactive-objects'); ?></th><td><input name="uaio_github_owner" value="<?php echo esc_attr(get_option('uaio_github_owner','portallcomua')); ?>"></td></tr>
         <tr><th><?php esc_html_e('Repository','ua-interactive-objects'); ?></th><td><input name="uaio_github_repo" value="<?php echo esc_attr(get_option('uaio_github_repo','UA-Interactive-Objects')); ?>"></td></tr>
-        <tr><th><?php esc_html_e('Freemius product ID','ua-interactive-objects'); ?></th><td><input name="uaio_freemius_product_id" value="<?php echo esc_attr(get_option('uaio_freemius_product_id','')); ?>"></td></tr>
-        <tr><th><?php esc_html_e('Freemius plan ID','ua-interactive-objects'); ?></th><td><input name="uaio_freemius_plan_id" value="<?php echo esc_attr(get_option('uaio_freemius_plan_id','')); ?>"></td></tr></table>
-        <?php submit_button(); ?></form><p><?php esc_html_e('Freemius checkout and entitlement verification are enabled after the product credentials and SDK integration are configured in the release build.','ua-interactive-objects'); ?></p></div>
+        </table>
+        <?php submit_button(); ?></form><p><?php esc_html_e('GitHub releases are used for plugin updates. Freemius licensing is integrated in the commercial build after the product-specific SDK snippet is supplied.','ua-interactive-objects'); ?></p></div>
     <?php }
     public function github_update($transient) {
         if (empty($transient->checked)) return $transient;
