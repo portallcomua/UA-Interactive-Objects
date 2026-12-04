@@ -12,9 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install gettext
-        run: sudo apt-get update && sudo apt-get install -y gettext zip librsvg2-bin php-cli composer
-      - name: Install Freemius SDK
-        run: cd ua-interactive-objects && composer install --no-dev --prefer-dist --no-interaction
+        run: sudo apt-get update && sudo apt-get install -y gettext zip librsvg2-bin php-cli
       - name: Check PHP syntax
         run: php -l ua-interactive-objects/ua-interactive-objects.php
       - name: Render WordPress screenshots
