@@ -15,8 +15,6 @@ jobs:
         with:
           php-version: '8.2'
           coverage: none
-      - name: Install Freemius SDK
-        run: cd ua-interactive-objects && composer install --no-dev --prefer-dist --no-interaction
       - name: PHP syntax
         run: php -l ua-interactive-objects/ua-interactive-objects.php
       - name: JavaScript syntax
