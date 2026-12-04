@@ -17,6 +17,11 @@ define('UAIO_FILE', __FILE__);
 define('UAIO_DIR', plugin_dir_path(__FILE__));
 define('UAIO_URL', plugin_dir_url(__FILE__));
 
+// Load the bundled Freemius SDK when present in release builds.
+if (file_exists(UAIO_DIR . 'vendor/autoload.php')) {
+    require_once UAIO_DIR . 'vendor/autoload.php';
+}
+
 final class UA_Interactive_Objects {
     const CPT = 'uaio_object';
     const NONCE = 'uaio_save_object';
