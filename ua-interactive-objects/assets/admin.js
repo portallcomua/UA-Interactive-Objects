@@ -17,7 +17,14 @@
   let lastFreehandPoint = null;
   const NS = 'http://www.w3.org/2000/svg';
 
-  try { zones = JSON.parse(hidden.value || '[]'); if (!Array.isArray(zones)) zones = []; } catch(e) { zones = []; }
+  try {
+    const parsed = JSON.parse(hidden.value || '[]');
+    zones = Array.isArray(parsed) ? parsed.filter(z => z && Array.isArray(z.points) && z.points.length >= 3)
+      .map(z => ({id:String(z.id || ''), child:parseInt(z.child,10)||0, points:z.points
+        .filter(p => p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+        .map(p => ({x:Math.max(0,Math.min(1000,Number(p.x))),y:Math.max(0,Math.min(1000,Number(p.y)))}))}))
+      .filter(z => z.points.length >= 3) : [];
+  } catch(e) { zones = []; }
 
   function point(e) {
     const r = stage.getBoundingClientRect();
@@ -68,11 +75,14 @@
     const frame=wp.media({title:(UAIOAdmin.strings.imageTitle||'Choose plan or image'),button:{text:(UAIOAdmin.strings.imageButton||'Use this image')},multiple:false,library:{type:'image'}});
     frame.on('select',()=>{
       const a=frame.state().get('selection').first().toJSON();
+      if (zones.length && !window.confirm('Changing the plan will remove all drawn areas. Continue?')) return;
+      zones=[]; current=[]; selected=-1; drawing=false; renderList();
       imageId.value=a.id;
       let src=(a.sizes&&a.sizes.large?a.sizes.large.url:a.url);
       stage.innerHTML='';
       const img=document.createElement('img');img.src=src;img.alt='';stage.appendChild(img);stage.appendChild(overlay);
       img.addEventListener('load',()=>{root.dataset.image=src;draw();});
+      img.addEventListener('error',()=>{stage.innerHTML='<p class="uaio-empty">The selected image could not be loaded. Please choose another image.</p>';});
     }); frame.open();
   });
   stage.addEventListener('click',e=>{
@@ -94,8 +104,9 @@
     }
   });
   function finishFreehand(){if(drawing&&tool==='freehand')finish();lastFreehandPoint=null;}
+  function cancelFreehand(){if(drawing&&tool==='freehand'){drawing=false;current=[];draw();}lastFreehandPoint=null;}
   stage.addEventListener('pointerup',finishFreehand);
-  stage.addEventListener('pointercancel',finishFreehand);
+  stage.addEventListener('pointercancel',cancelFreehand);
   if (finishButton) finishButton.addEventListener('click',finish);
   document.getElementById('uaio-undo').addEventListener('click',()=>{if(current.length){current.pop();draw();}else if(zones.length){zones.pop();selected=-1;renderList();draw();}});
   document.getElementById('uaio-clear').addEventListener('click',()=>{if(window.confirm((window.UAIOAdmin&&UAIOAdmin.strings.confirmClear)||'Clear all areas?')){zones=[];current=[];selected=-1;renderList();draw();}});
