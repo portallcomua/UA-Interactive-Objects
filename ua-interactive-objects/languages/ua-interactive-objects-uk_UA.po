@@ -184,3 +184,6 @@ msgstr "Прикріпити PDF"
 
 msgid "PDF attached"
 msgstr "PDF прикріплено"
+
+msgid "%1$d of %2$d apartments available"
+msgstr "Вільно квартир: %1$d із %2$d"
