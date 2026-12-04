@@ -262,10 +262,16 @@ final class UA_Interactive_Objects {
         $uah = isset($pricing['uah_price']) ? (float)$pricing['uah_price'] : 0;
         if ($usd <= 0 && $uah <= 0) return '';
         $parts = [];
-        if ($usd > 0) $parts[] = '
+        if ($usd > 0) $parts[] = '$' . number_format($usd, 2) . ' USD';
+        if ($uah > 0) $parts[] = number_format($uah, 0, '.', ' ') . ' грн';
+        return implode(' · ', $parts);
+    }
+
+    private function paybox_checkout_url($service) {
         if (!$service || empty($service['enabled']) || empty($service['freemius_product_id']) || empty($service['freemius_plan_id']) || empty($service['freemius_secret_key'])) return '';
-        if (!class_exists('\\UAPM\\PayBox\\UPB_Freemius')) return '';
-        $url = \UAPM\PayBox\UPB_Freemius::checkout_url($service);
+        if (!class_exists('UAPM\\PayBox\\UPB_Freemius')) return '';
+        $class = 'UAPM\\PayBox\\UPB_Freemius';
+        $url = $class::checkout_url($service);
         $email = sanitize_email(get_option('admin_email'));
         if ($url && is_email($email)) $url = add_query_arg(['user_email'=>$email,'readonly_user'=>'true'], $url);
         return $url;
@@ -614,9 +620,10 @@ new UA_Interactive_Objects();
           <p><?php esc_html_e('UA Project Manager with UA Pay Box is required for PRO activation. The Free edition remains available.','ua-interactive-objects'); ?></p>
         <?php else: ?>
           <p><?php esc_html_e('Free edition: up to 2 projects. PRO: unlimited projects and all premium features.','ua-interactive-objects'); ?></p>
-          <?php $checkout = $this->paybox_checkout_url($service); ?>
+          <?php $checkout = $this->paybox_checkout_url($service); $price_display = $this->paybox_price_display($service); ?>
+          <?php if ($price_display): ?><p><strong><?php echo esc_html($price_display); ?></strong></p><?php endif; ?>
           <?php if ($checkout): ?><p><a class="button button-primary" href="<?php echo esc_url($checkout); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e('Upgrade to PRO','ua-interactive-objects'); ?></a></p><?php else: ?><p><?php esc_html_e('The product is registered in UA Pay Box. Configure its Freemius Product ID, Plan ID and Product Secret Key in UA Project Manager → UA Pay Box → Services.','ua-interactive-objects'); ?></p><?php endif; ?>
-          <p><a href="<?php echo esc_url(admin_url('admin.php?page=uapm-paybox-services')); ?>"><?php esc_html_e('Open UA Pay Box settings','ua-interactive-objects'); ?></a></p>
+          <p><a href="<?php echo esc_url(admin_url('admin.php?page=uapm-paybox-services&action=edit&id=' . absint($service['id']))); ?>"><?php esc_html_e('Open UA Pay Box settings','ua-interactive-objects'); ?></a></p>
         <?php endif; ?>
         <p><?php esc_html_e('Payments and license verification are handled centrally by UA Project Manager / UA Pay Box. No Freemius SDK or secret keys are stored in this plugin.','ua-interactive-objects'); ?></p>
         </div>
