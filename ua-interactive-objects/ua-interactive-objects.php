@@ -295,7 +295,7 @@ final class UA_Interactive_Objects {
                 $pts = array_map(function($p){ return ((float)$p['x']).','.((float)$p['y']); }, $zone['points'] ?? []);
                 if (count($pts)<3) continue;
                 $child_status = $this->meta($child_id,'status','available');
-                $tip = $this->meta($child_id,'note') ?: get_the_title($child_id);
+                $tip = $this->meta($child_id,'note');\n                if (!$tip) {\n                    $tip = get_the_title($child_id);\n                    $child_counts = $this->count_units($child_id);\n                    if ($child_counts['total'] > 0) $tip .= ' — ' . sprintf(__('%1$d of %2$d apartments available','ua-interactive-objects'), $child_counts['available'], $child_counts['total']);\n                }
               ?>
               <a class="uaio-hotspot uaio-status-<?php echo esc_attr($child_status); ?>" href="<?php echo esc_url(get_permalink($child_id)); ?>" aria-label="<?php echo esc_attr($tip); ?>">
                 <polygon points="<?php echo esc_attr(implode(' ',$pts)); ?>"></polygon>
