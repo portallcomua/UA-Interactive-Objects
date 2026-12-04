@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('[data-uaio-map]').forEach(function(map){map.querySelectorAll('.uaio-hotspot').forEach(function(a){a.addEventListener('focus',function(){a.classList.add('is-active')});a.addEventListener('blur',function(){a.classList.remove('is-active')});});});});
