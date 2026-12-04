@@ -13,6 +13,7 @@
   let drawing = false;
   let current = [];
   let selected = -1;
+  let lastFreehandPoint = null;
   const NS = 'http://www.w3.org/2000/svg';
 
   try { zones = JSON.parse(hidden.value || '[]'); if (!Array.isArray(zones)) zones = []; } catch(e) { zones = []; }
@@ -81,10 +82,18 @@
   stage.addEventListener('dblclick',e=>{if(tool==='polygon'){e.preventDefault();finish();}});
   stage.addEventListener('pointerdown',e=>{
     if(tool!=='freehand'||!stage.querySelector('img'))return;
-    drawing=true;current=[point(e)];stage.setPointerCapture(e.pointerId);draw();
+    drawing=true;current=[point(e)];lastFreehandPoint=current[0];stage.setPointerCapture(e.pointerId);draw();
   });
-  stage.addEventListener('pointermove',e=>{if(!drawing||tool!=='freehand')return;current.push(point(e));draw();});
-  stage.addEventListener('pointerup',()=>{if(drawing&&tool==='freehand')finish();});
+  stage.addEventListener('pointermove',e=>{
+    if(!drawing||tool!=='freehand')return;
+    const p=point(e);
+    if(!lastFreehandPoint || Math.hypot(p.x-lastFreehandPoint.x,p.y-lastFreehandPoint.y)>=2.5){
+      current.push(p);lastFreehandPoint=p;draw();
+    }
+  });
+  function finishFreehand(){if(drawing&&tool==='freehand')finish();lastFreehandPoint=null;}
+  stage.addEventListener('pointerup',finishFreehand);
+  stage.addEventListener('pointercancel',finishFreehand);
   document.getElementById('uaio-undo').addEventListener('click',()=>{if(current.length){current.pop();draw();}else if(zones.length){zones.pop();selected=-1;renderList();draw();}});
   document.getElementById('uaio-clear').addEventListener('click',()=>{if(window.confirm((window.UAIOAdmin&&UAIOAdmin.strings.confirmClear)||'Clear all areas?')){zones=[];current=[];selected=-1;renderList();draw();}});
   const pdfButton=document.getElementById('uaio-select-pdf');
