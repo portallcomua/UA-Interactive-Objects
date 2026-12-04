@@ -88,7 +88,7 @@
   document.getElementById('uaio-undo').addEventListener('click',()=>{if(current.length){current.pop();draw();}else if(zones.length){zones.pop();selected=-1;renderList();draw();}});
   document.getElementById('uaio-clear').addEventListener('click',()=>{if(window.confirm((window.UAIOAdmin&&UAIOAdmin.strings.confirmClear)||'Clear all areas?')){zones=[];current=[];selected=-1;renderList();draw();}});
   const pdfButton=document.getElementById('uaio-select-pdf');
-  if(pdfButton){pdfButton.addEventListener('click',e=>{e.preventDefault();const frame=wp.media({title:'Choose PDF document',button:{text:'Attach PDF'},multiple:false,library:{type:'application/pdf'}});frame.on('select',()=>{const a=frame.state().get('selection').first().toJSON();document.getElementById('uaio-pdf-id').value=a.id;document.getElementById('uaio-pdf-name').textContent=a.filename||a.title||'PDF attached';});frame.open();});}
+  if(pdfButton){pdfButton.addEventListener('click',e=>{e.preventDefault();const frame=wp.media({title:(UAIOAdmin.strings.pdfTitle||'Choose PDF document'),button:{text:(UAIOAdmin.strings.attachPdf||'Attach PDF')},multiple:false,library:{type:'application/pdf'}});frame.on('select',()=>{const a=frame.state().get('selection').first().toJSON();document.getElementById('uaio-pdf-id').value=a.id;document.getElementById('uaio-pdf-name').textContent=a.filename||a.title||UAIOAdmin.strings.pdfAttached||'PDF attached';});frame.open();});}
   const img=stage.querySelector('img');
   if(img){img.addEventListener('load',draw);if(img.complete)draw();}
   renderList();
