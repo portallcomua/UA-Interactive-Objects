@@ -160,3 +160,27 @@ msgstr "Зона без назви"
 
 msgid "Shown when a visitor points to this area"
 msgstr "Показується, коли відвідувач наводить курсор на зону"
+
+msgid "Use the Parent field in the WordPress editor to build the hierarchy: Project → Building → Section → Floor → Apartment. You can also use only the levels you need."
+msgstr "Використовуйте поле «Батьківський об’єкт» у редакторі WordPress, щоб побудувати ієрархію: проєкт → будинок → секція → поверх → квартира. Можна використовувати лише потрібні рівні."
+
+msgid "Select an image, choose a drawing tool and mark an area. Double-click to finish a polygon or release the mouse to finish freehand. Then select the child object for this area."
+msgstr "Виберіть зображення та інструмент малювання. Двічі клацніть, щоб завершити полігон, або відпустіть кнопку миші після малювання від руки. Потім виберіть дочірній об’єкт для цієї зони."
+
+msgid "Choose an image to start drawing interactive areas."
+msgstr "Виберіть зображення, щоб почати малювати інтерактивні зони."
+
+msgid "— Select linked child object —"
+msgstr "— Виберіть пов’язаний дочірній об’єкт —"
+
+msgid "GitHub releases are used for plugin updates. Freemius licensing is integrated in the commercial build after the product-specific SDK snippet is supplied."
+msgstr "Для оновлення плагіна використовуються релізи GitHub. Інтеграція ліцензій Freemius додається до комерційної збірки після отримання індивідуального SDK-коду продукту."
+
+msgid "Choose PDF document"
+msgstr "Вибрати PDF-документ"
+
+msgid "Attach PDF"
+msgstr "Прикріпити PDF"
+
+msgid "PDF attached"
+msgstr "PDF прикріплено"
