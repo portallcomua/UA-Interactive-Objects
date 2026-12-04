@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: UA Interactive Objects 1.2.0\n"
+"Project-Id-Version: UA Interactive Objects 1.2.1\n"
 "Language: uk_UA\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -217,3 +217,9 @@ msgstr "Вибрати план або зображення"
 
 msgid "Use this image"
 msgstr "Використати це зображення"
+
+msgid "Changing the plan will remove all drawn areas. Continue?"
+msgstr "Заміна плану видалить усі намальовані зони. Продовжити?"
+
+msgid "The selected image could not be loaded. Please choose another image."
+msgstr "Не вдалося завантажити вибране зображення. Виберіть інше зображення."
