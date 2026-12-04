@@ -149,9 +149,6 @@ msgstr "Зона"
 msgid "Delete"
 msgstr "Видалити"
 
-msgid "No areas drawn yet."
-msgstr "Зони ще не намальовані."
-
 msgid "Delete all drawn areas?"
 msgstr "Видалити всі намальовані зони?"
 
