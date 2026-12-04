@@ -328,29 +328,54 @@ final class UA_Interactive_Objects {
         </table>
         <?php submit_button(); ?></form><p><?php esc_html_e('GitHub releases are used for plugin updates. Freemius licensing is integrated in the commercial build after the product-specific SDK snippet is supplied.','ua-interactive-objects'); ?></p></div>
     <?php }
+    private function get_update_metadata() {
+        $cache = get_transient('uaio_update_metadata');
+        if (false !== $cache) return $cache;
+        $owner = sanitize_key(get_option('uaio_github_owner','portallcomua'));
+        $repo = sanitize_text_field(get_option('uaio_github_repo','UA-Interactive-Objects'));
+        $url = 'https://raw.githubusercontent.com/' . rawurlencode($owner) . '/' . rawurlencode($repo) . '/main/update.json';
+        $response = wp_remote_get($url, ['timeout'=>8,'headers'=>['User-Agent'=>'UA-Interactive-Objects']]);
+        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) return false;
+        $metadata = json_decode(wp_remote_retrieve_body($response));
+        if (!$metadata || empty($metadata->version) || empty($metadata->package_url)) return false;
+        set_transient('uaio_update_metadata',$metadata,6*HOUR_IN_SECONDS);
+        return $metadata;
+    }
+
     public function github_update($transient) {
         if (empty($transient->checked)) return $transient;
-        $owner = get_option('uaio_github_owner','portallcomua'); $repo = get_option('uaio_github_repo','UA-Interactive-Objects');
-        $cache = get_transient('uaio_github_release');
-        if (false === $cache) {
-            $res = wp_remote_get("https://api.github.com/repos/".rawurlencode($owner)."/".rawurlencode($repo)."/releases/latest", ['timeout'=>8,'headers'=>['Accept'=>'application/vnd.github+json','User-Agent'=>'UA-Interactive-Objects']]);
-            if (is_wp_error($res) || wp_remote_retrieve_response_code($res)!==200) return $transient;
-            $cache = json_decode(wp_remote_retrieve_body($res));
-            set_transient('uaio_github_release',$cache,6*HOUR_IN_SECONDS);
-        }
-        if (empty($cache->tag_name) || empty($cache->assets[0]->browser_download_url)) return $transient;
-        $version = ltrim($cache->tag_name,'v');
+        $metadata = $this->get_update_metadata();
+        if (!$metadata) return $transient;
+        $version = sanitize_text_field($metadata->version);
         if (version_compare($version, UAIO_VERSION, '>')) {
             $plugin = plugin_basename(UAIO_FILE);
-            $transient->response[$plugin] = (object)['slug'=>dirname($plugin),'plugin'=>$plugin,'new_version'=>$version,'url'=>$cache->html_url,'package'=>$cache->assets[0]->browser_download_url];
+            $transient->response[$plugin] = (object)[
+                'slug'=>'ua-interactive-objects',
+                'plugin'=>$plugin,
+                'new_version'=>$version,
+                'url'=>esc_url_raw($metadata->details_url ?? 'https://github.com/portallcomua/UA-Interactive-Objects'),
+                'package'=>esc_url_raw($metadata->package_url)
+            ];
         }
         return $transient;
     }
+
     public function plugin_info($result,$action,$args) {
-        if ($action!=='plugin_information' || empty($args->slug) || $args->slug!=='ua-interactive-objects') return $result;
-        $r = wp_remote_get('https://api.github.com/repos/'.rawurlencode(get_option('uaio_github_owner','portallcomua')).'/'.rawurlencode(get_option('uaio_github_repo','UA-Interactive-Objects')).'/releases/latest',['timeout'=>8,'headers'=>['User-Agent'=>'UA-Interactive-Objects']]);
-        if (is_wp_error($r)) return $result; $release=json_decode(wp_remote_retrieve_body($r)); if (!$release) return $result;
-        return (object)['name'=>'UA Interactive Objects','slug'=>'ua-interactive-objects','version'=>ltrim($release->tag_name,'v'),'author'=>'UA Server','homepage'=>'https://uaserver.pp.ua/','download_link'=>$release->assets[0]->browser_download_url ?? '','sections'=>['description'=>'Interactive projects, buildings, floors and apartment plans for WordPress.','changelog'=>$release->body ?? '']];
+        if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== 'ua-interactive-objects') return $result;
+        $metadata = $this->get_update_metadata();
+        if (!$metadata) return $result;
+        return (object)[
+            'name'=>'UA Interactive Objects',
+            'slug'=>'ua-interactive-objects',
+            'version'=>sanitize_text_field($metadata->version),
+            'author'=>'UA Server',
+            'homepage'=>'https://uaserver.pp.ua/',
+            'download_link'=>esc_url_raw($metadata->package_url),
+            'sections'=>[
+                'description'=>esc_html($metadata->description ?? 'Interactive real-estate plans for WordPress.'),
+                'changelog'=>wp_kses_post($metadata->changelog ?? '')
+            ]
+        ];
     }
 }
 new UA_Interactive_Objects();
