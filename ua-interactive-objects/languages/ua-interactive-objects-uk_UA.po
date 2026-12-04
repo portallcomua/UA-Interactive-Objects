@@ -208,3 +208,6 @@ msgstr "Відкрити налаштування UA Pay Box"
 
 msgid "Payments and license verification are handled centrally by UA Project Manager / UA Pay Box. No Freemius SDK or secret keys are stored in this plugin."
 msgstr "Оплата та перевірка ліцензії виконуються централізовано через UA Project Manager / UA Pay Box. У цьому плагіні немає Freemius SDK або секретних ключів."
+
+msgid "Finish polygon"
+msgstr "Завершити полігон"
