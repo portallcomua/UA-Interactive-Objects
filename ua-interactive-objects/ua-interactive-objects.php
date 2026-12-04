@@ -40,6 +40,15 @@ final class UA_Interactive_Objects {
         add_filter('plugins_api', [$this, 'plugin_info'], 20, 3);
     }
 
+    public function activate() {
+        $this->register_post_type();
+        flush_rewrite_rules();
+    }
+
+    public function deactivate() {
+        flush_rewrite_rules();
+    }
+
     public function load_textdomain() {
         load_plugin_textdomain('ua-interactive-objects', false, dirname(plugin_basename(__FILE__)) . '/languages');
     }
@@ -489,7 +498,10 @@ final class UA_Interactive_Objects {
         ];
     }
 }
-new UA_Interactive_Objects();
+$uaio_plugin = new UA_Interactive_Objects();
+
+register_activation_hook(__FILE__, [$uaio_plugin, 'activate']);
+register_deactivation_hook(__FILE__, [$uaio_plugin, 'deactivate']);
  . number_format($usd, 2) . ' USD';
         if ($uah > 0) $parts[] = number_format($uah, 0, '.', ' ') . ' грн';
         return implode(' · ', $parts);
