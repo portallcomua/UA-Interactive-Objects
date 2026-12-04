@@ -161,8 +161,8 @@ msgstr "Показується, коли відвідувач наводить �
 msgid "Use the Parent field in the WordPress editor to build the hierarchy: Project → Building → Section → Floor → Apartment. You can also use only the levels you need."
 msgstr "Використовуйте поле «Батьківський об’єкт» у редакторі WordPress, щоб побудувати ієрархію: проєкт → будинок → секція → поверх → квартира. Можна використовувати лише потрібні рівні."
 
-msgid "Select an image, choose a drawing tool and mark an area. Double-click to finish a polygon or release the mouse to finish freehand. Then select the child object for this area."
-msgstr "Виберіть зображення та інструмент малювання. Двічі клацніть, щоб завершити полігон, або відпустіть кнопку миші після малювання від руки. Потім виберіть дочірній об’єкт для цієї зони."
+msgid "Select an image, choose a drawing tool and mark an area. Double-click or press Finish polygon to complete a polygon; release the pointer to finish freehand. Then link the area to a child object."
+msgstr "Виберіть зображення та інструмент малювання. Двічі клацніть або натисніть «Завершити полігон». Для малювання від руки відпустіть кнопку миші чи палець. Потім прив’яжіть зону до дочірнього об’єкта."
 
 msgid "Choose an image to start drawing interactive areas."
 msgstr "Виберіть зображення, щоб почати малювати інтерактивні зони."
