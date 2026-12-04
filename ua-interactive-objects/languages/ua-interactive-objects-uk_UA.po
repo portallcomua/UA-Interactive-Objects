@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: UA Interactive Objects 1.1.0\n"
+"Project-Id-Version: UA Interactive Objects 1.2.0\n"
 "Language: uk_UA\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -184,3 +184,30 @@ msgstr "PDF прикріплено"
 
 msgid "%1$d of %2$d apartments available"
 msgstr "Вільно квартир: %1$d із %2$d"
+
+msgid "Interactive areas editor"
+msgstr "Редактор інтерактивних зон"
+
+msgid "PRO subscription"
+msgstr "Підписка PRO"
+
+msgid "PRO is active on this site. Unlimited projects are enabled."
+msgstr "На цьому сайті активовано PRO. Кількість проєктів не обмежена."
+
+msgid "UA Project Manager with UA Pay Box is required for PRO activation. The Free edition remains available."
+msgstr "Для активації PRO потрібен UA Project Manager з UA Pay Box. Безкоштовна версія продовжить працювати."
+
+msgid "Free edition: up to 2 projects. PRO: unlimited projects and all premium features."
+msgstr "Безкоштовна версія: до 2 проєктів. PRO: необмежена кількість проєктів і всі професійні можливості."
+
+msgid "Upgrade to PRO"
+msgstr "Перейти на PRO"
+
+msgid "The product is registered in UA Pay Box. Configure its Freemius Product ID, Plan ID and Product Secret Key in UA Project Manager → UA Pay Box → Services."
+msgstr "Продукт зареєстровано в UA Pay Box. Налаштуйте Freemius Product ID, Plan ID і Product Secret Key у UA Project Manager → UA Pay Box → Послуги."
+
+msgid "Open UA Pay Box settings"
+msgstr "Відкрити налаштування UA Pay Box"
+
+msgid "Payments and license verification are handled centrally by UA Project Manager / UA Pay Box. No Freemius SDK or secret keys are stored in this plugin."
+msgstr "Оплата та перевірка ліцензії виконуються централізовано через UA Project Manager / UA Pay Box. У цьому плагіні немає Freemius SDK або секретних ключів."
