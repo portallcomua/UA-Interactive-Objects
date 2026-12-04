@@ -211,3 +211,9 @@ msgstr "Оплата та перевірка ліцензії виконують
 
 msgid "Finish polygon"
 msgstr "Завершити полігон"
+
+msgid "Choose plan or image"
+msgstr "Вибрати план або зображення"
+
+msgid "Use this image"
+msgstr "Використати це зображення"
