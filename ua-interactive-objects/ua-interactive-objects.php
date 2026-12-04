@@ -170,8 +170,7 @@ final class UA_Interactive_Objects {
         $existing = $post_id ? get_post($post_id) : null;
         $is_existing_root = $existing
             && (int)$existing->post_parent === 0
-            && $existing->post_status !== 'auto-draft'
-            && $existing->post_status !== 'inherit';
+            && !in_array($existing->post_status, ['auto-draft','inherit','draft'], true);
         if ($is_existing_root) return $data;
 
         $projects = get_posts([
@@ -179,6 +178,7 @@ final class UA_Interactive_Objects {
             'post_status' => ['publish','draft','private','pending','future'],
             'numberposts' => -1,
             'post_parent' => 0,
+            'exclude' => $post_id ? [$post_id] : [],
             'fields' => 'ids',
         ]);
         if (count($projects) >= 2) {
