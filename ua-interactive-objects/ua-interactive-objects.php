@@ -24,7 +24,8 @@ final class UA_Interactive_Objects {
     public function __construct() {
         add_action('init', [$this, 'register_post_type']);
         add_action('add_meta_boxes', [$this, 'add_meta_boxes']);
-        add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);\n        add_action('admin_notices', [$this, 'limit_notice']);
+        add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
+        add_action('admin_notices', [$this, 'limit_notice']);
         add_action('admin_enqueue_scripts', [$this, 'admin_assets']);
         add_action('wp_enqueue_scripts', [$this, 'front_assets']);
         add_shortcode('uaio_project', [$this, 'shortcode']);
@@ -153,7 +154,16 @@ final class UA_Interactive_Objects {
         foreach (['price','number','note'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, sanitize_text_field($data[$key]));
         foreach (['area','rooms'] as $key) if (isset($data[$key])) update_post_meta($post_id, '_uaio_' . $key, max(0, (float)$data[$key]));
         if (isset($data['image_id'])) update_post_meta($post_id, '_uaio_image_id', absint($data['image_id']));
-        if (($data['type'] ?? '') === 'project' && (int)$post->post_parent === 0 && !$this->is_pro()) {\n            $projects = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private','pending'],'numberposts'=>-1,'post_parent'=>0,'meta_key'=>'_uaio_type','meta_value'=>'project','exclude'=>[$post_id]]);\n            if (count($projects) >= 2) {\n                remove_action('save_post_' . self::CPT, [$this, 'save_object'], 10);\n                wp_update_post(['ID'=>$post_id,'post_status'=>'draft']);\n                add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);\n                set_transient('uaio_project_limit_' . get_current_user_id(), 1, 60);\n            }\n        }\n        if (isset($data['zones'])) {
+        if (($data['type'] ?? '') === 'project' && (int)$post->post_parent === 0 && !$this->is_pro()) {
+            $projects = get_posts(['post_type'=>self::CPT,'post_status'=>['publish','draft','private','pending'],'numberposts'=>-1,'post_parent'=>0,'meta_key'=>'_uaio_type','meta_value'=>'project','exclude'=>[$post_id]]);
+            if (count($projects) >= 2) {
+                remove_action('save_post_' . self::CPT, [$this, 'save_object'], 10);
+                wp_update_post(['ID'=>$post_id,'post_status'=>'draft']);
+                add_action('save_post_' . self::CPT, [$this, 'save_object'], 10, 2);
+                set_transient('uaio_project_limit_' . get_current_user_id(), 1, 60);
+            }
+        }
+        if (isset($data['zones'])) {
             $decoded = json_decode($data['zones'], true);
             if (is_array($decoded)) {
                 $clean = [];
@@ -186,7 +196,19 @@ final class UA_Interactive_Objects {
         wp_enqueue_script('uaio-front', UAIO_URL . 'assets/front.js', [], UAIO_VERSION, true);
     }
 
-    private function is_pro() {\n        if (function_exists('uaio_fs')) { $fs = uaio_fs(); if (is_object($fs) && method_exists($fs, 'can_use_premium_code')) return (bool)$fs->can_use_premium_code(); }\n        return false;\n    }\n\n    public function limit_notice() {\n        if (get_transient('uaio_project_limit_' . get_current_user_id())) {\n            delete_transient('uaio_project_limit_' . get_current_user_id());\n            echo '<div class="notice notice-warning"><p>' . esc_html__('Free version allows up to 2 projects. Upgrade to PRO for unlimited projects. The new project was saved as a draft.', 'ua-interactive-objects') . '</p></div>';\n        }\n    }\n\n    private function object_card($id) {
+    private function is_pro() {
+        if (function_exists('uaio_fs')) { $fs = uaio_fs(); if (is_object($fs) && method_exists($fs, 'can_use_premium_code')) return (bool)$fs->can_use_premium_code(); }
+        return false;
+    }
+
+    public function limit_notice() {
+        if (get_transient('uaio_project_limit_' . get_current_user_id())) {
+            delete_transient('uaio_project_limit_' . get_current_user_id());
+            echo '<div class="notice notice-warning"><p>' . esc_html__('Free version allows up to 2 projects. Upgrade to PRO for unlimited projects. The new project was saved as a draft.', 'ua-interactive-objects') . '</p></div>';
+        }
+    }
+
+    private function object_card($id) {
         $p = get_post($id);
         if (!$p) return '';
         $type = $this->meta($id, 'type', 'custom');
@@ -253,6 +275,7 @@ final class UA_Interactive_Objects {
           <?php endif; ?>
           <?php if (trim(get_post_field('post_content',$id))): ?><div class="uaio-description"><?php echo wp_kses_post(wpautop(do_shortcode(get_post_field('post_content',$id)))); ?></div><?php endif; ?>
           <?php if ($children): ?><div class="uaio-children"><h3><?php esc_html_e('Explore objects','ua-interactive-objects'); ?></h3><div class="uaio-grid"><?php foreach ($children as $child) echo $this->object_card($child->ID); ?></div></div><?php endif; ?>
+          <footer class="uaio-credit"><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Interactive Objects</a> · <a href="https://uaserver.pp.ua/" target="_blank" rel="noopener">UA Server</a></footer>
         </section>
         <?php return ob_get_clean();
     }
